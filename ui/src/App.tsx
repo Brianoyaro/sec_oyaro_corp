@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:8000";
@@ -15,7 +14,7 @@ export default function App() {
 
   useEffect(() => {
     fetch(`${API}/healthz`)
-      .then(r => {
+      .then((r) => {
         if (!r.ok) throw new Error("API unavailable");
         return r.json();
       })
@@ -23,7 +22,7 @@ export default function App() {
       .catch(() => setStatus("Disconnected"));
 
     fetch(`${API}/api/events`)
-      .then(r => r.json())
+      .then((r) => r.json())
       .then(setEvents)
       .catch(() => setEvents([]));
   }, []);
@@ -31,7 +30,9 @@ export default function App() {
   return (
     <main style={{ fontFamily: "Arial", padding: 32 }}>
       <h1>Platform Dashboard</h1>
-      <p>API status: <strong>{status}</strong></p>
+      <p>
+        API status: <strong>{status}</strong>
+      </p>
       <h2>Recent events</h2>
 
       {events.length === 0 ? (

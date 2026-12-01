@@ -1,7 +1,6 @@
-
 import os
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import clickhouse_connect
 import psycopg
@@ -17,11 +16,14 @@ with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         )
     """)
 
-    conn.execute("""
+    conn.execute(
+        """
         INSERT INTO tenants (id, name)
         VALUES (%s, %s)
         ON CONFLICT (id) DO NOTHING
-    """, (tenant_id, "Demo Tenant"))
+    """,
+        (tenant_id, "Demo Tenant"),
+    )
 
 ch = clickhouse_connect.get_client(
     host=os.environ["CLICKHOUSE_HOST"],
@@ -42,7 +44,7 @@ ch.command("""
     ORDER BY event_id
 """)
 
-now = datetime.now(timezone.utc)
+now = datetime.now(UTC)
 
 sample_events = [
     ("user.signup", now - timedelta(hours=4)),

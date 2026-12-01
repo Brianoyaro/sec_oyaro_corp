@@ -1,11 +1,10 @@
-
 import os
 
 import clickhouse_connect
 import psycopg
 import redis
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="Platform API", version="1.0.0")
 
@@ -19,8 +18,10 @@ app.add_middleware(
 
 DATABASE_URL = os.environ["DATABASE_URL"]
 
+
 def postgres():
     return psycopg.connect(DATABASE_URL)
+
 
 def clickhouse():
     return clickhouse_connect.get_client(
@@ -31,8 +32,10 @@ def clickhouse():
         database=os.environ["CLICKHOUSE_DATABASE"],
     )
 
+
 def redis_client():
     return redis.from_url(os.environ["REDIS_URL"])
+
 
 @app.get("/healthz")
 def health():
@@ -55,9 +58,11 @@ def health():
             detail="A dependency is unavailable",
         ) from exc
 
+
 @app.get("/")
 def root():
     return {"service": "platform-api", "status": "running"}
+
 
 @app.get("/api/events")
 def events():
