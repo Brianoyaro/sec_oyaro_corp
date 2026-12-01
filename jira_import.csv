@@ -1,0 +1,1379 @@
+Issue Id,Issue Type,Summary,Description,Priority,Parent,Epic Name,Story point estimate,Labels,Labels,Labels
+1,Epic,Platform foundation and DevOps,"Repeatable builds, deploys, observability and backups so a solo founder can run the platform reliably.
+
+Phases: Phase 0, Phase 1
+Stories: 4
+Total story points: 16",High,,Platform foundation and DevOps,,saas-security,E01,
+2,Epic,"Multi-tenancy, authentication and access control","Safe tenant onboarding and strict isolation of every customer's data.
+
+Phases: Phase 1, Phase 2
+Stories: 6
+Total story points: 31",Highest,,"Multi-tenancy, authentication and access control",,saas-security,E02,
+3,Epic,"Plans, entitlements and quotas","One codebase, four tiers: every feature and limit is controlled by data, not code branches.
+
+Phases: Phase 1, Phase 2
+Stories: 5
+Total story points: 21",Highest,,"Plans, entitlements and quotas",,saas-security,E03,
+4,Epic,Collection agents,"Lightweight, secure collection on customer machines with simple installation.
+
+Phases: Phase 1, Phase 2, Phase 3, Phase 4
+Stories: 6
+Total story points: 40",Highest,,Collection agents,,saas-security,E04,
+5,Epic,Ingestion pipeline,"Reliable, fast path from agents to queryable storage.
+
+Phases: Phase 1, Phase 2
+Stories: 5
+Total story points: 34",Highest,,Ingestion pipeline,,saas-security,E05,
+6,Epic,Detection engine,"Turn logs into trustworthy alerts using Sigma rules compiled to ClickHouse.
+
+Phases: Phase 1, Phase 2, Phase 3, Phase 4
+Stories: 8
+Total story points: 60",Highest,,Detection engine,,saas-security,E06,
+7,Epic,Alerts and incident management,"Help customers understand and act on alerts: triage, cases, notifications and reporting.
+
+Phases: Phase 1, Phase 2, Phase 3, Phase 4
+Stories: 7
+Total story points: 42",Highest,,Alerts and incident management,,saas-security,E07,
+8,Epic,File integrity monitoring (FIM),"Detect unexpected changes to critical files.
+
+Phases: Phase 2, Phase 3
+Stories: 4
+Total story points: 22",High,,File integrity monitoring (FIM),,saas-security,E08,
+9,Epic,Vulnerability management,"Find known vulnerabilities in hosts, containers and exposed web assets, and track remediation.
+
+Phases: Phase 3, Phase 4
+Stories: 5
+Total story points: 42",High,,Vulnerability management,,saas-security,E09,
+10,Epic,Compliance checks,"Configuration hardening checks and reports that SMEs can act on.
+
+Phases: Phase 3, Phase 4
+Stories: 3
+Total story points: 21",High,,Compliance checks,,saas-security,E10,
+11,Epic,Network visibility,"Add network-level detection through a lightweight sensor.
+
+Phases: Phase 3, Phase 4
+Stories: 5
+Total story points: 34",High,,Network visibility,,saas-security,E11,
+12,Epic,Prevention and response,"Act on threats safely: block, isolate and automate, with strong safeguards.
+
+Phases: Phase 3, Phase 4
+Stories: 6
+Total story points: 52",High,,Prevention and response,,saas-security,E12,
+13,Epic,Billing and subscriptions (Paystack),"Reliable paid plans with clean upgrade, downgrade and failure handling.
+
+Phases: Phase 2
+Stories: 12
+Total story points: 69",Highest,,Billing and subscriptions (Paystack),,saas-security,E13,
+14,Epic,"Dashboard, onboarding and operator console","A product that new customers understand within minutes and an operator console for running the business.
+
+Phases: Phase 1, Phase 2
+Stories: 6
+Total story points: 29",High,,"Dashboard, onboarding and operator console",,saas-security,E14,
+15,Epic,"Platform security, privacy and legal","A security product must itself be hardened and compliant, because it holds customers' logs.
+
+Phases: Phase 0, Phase 1, Phase 2, Phase 3
+Stories: 7
+Total story points: 30",High,,"Platform security, privacy and legal",,saas-security,E15,
+16,Epic,Customer validation and launch,"Prove demand early and learn from real users at every phase.
+
+Phases: Phase 0, Phase 1, Phase 2
+Stories: 5
+Total story points: 19",Highest,,Customer validation and launch,,saas-security,E16,
+17,Story,[E01-01] Monorepo and one-command dev environment,"As a developer, I want a monorepo with a docker-compose dev stack so that I can run and test the whole platform locally with one command.
+
+Acceptance criteria:
+* `make up` starts Postgres, ClickHouse, Redis, API and UI with healthchecks
+* Seed script creates a demo tenant with sample events
+* README gets a new developer running in under 10 steps
+
+Tier: Platform (all tiers)
+Phase 0: Foundation and validation
+Story ID: E01-01",High,1,,3,phase-0,tier-core,e01
+18,Subtask,"Create repo layout (agent, ingest, detect, scanners, response, billing, ui, docs)",Part of [E01-01] Monorepo and one-command dev environment,High,17,,,phase-0,tier-core,e01
+19,Subtask,Write docker-compose with healthchecks and volumes,Part of [E01-01] Monorepo and one-command dev environment,High,17,,,phase-0,tier-core,e01
+20,Subtask,Add Makefile and seed script,Part of [E01-01] Monorepo and one-command dev environment,High,17,,,phase-0,tier-core,e01
+21,Subtask,"Configure linters, formatters and pre-commit hooks",Part of [E01-01] Monorepo and one-command dev environment,High,17,,,phase-0,tier-core,e01
+22,Story,[E01-02] CI/CD pipeline to VPS,"As a developer, I want GitHub Actions to test, build and deploy via Docker so that releases are repeatable and low-risk.
+
+Acceptance criteria:
+* Pull requests run lint and tests and block merge on failure
+* Merge to main deploys to staging automatically; production needs a manual approval
+* Rollback to the previous image takes one command
+
+Tier: Platform (all tiers)
+Phase 0: Foundation and validation
+Story ID: E01-02",High,1,,5,phase-0,tier-core,e01
+23,Subtask,Workflow for lint and unit tests,Part of [E01-02] CI/CD pipeline to VPS,High,22,,,phase-0,tier-core,e01
+24,Subtask,Build and push images to a container registry,Part of [E01-02] CI/CD pipeline to VPS,High,22,,,phase-0,tier-core,e01
+25,Subtask,SSH deploy script using docker compose,Part of [E01-02] CI/CD pipeline to VPS,High,22,,,phase-0,tier-core,e01
+26,Subtask,Separate staging and production environments,Part of [E01-02] CI/CD pipeline to VPS,High,22,,,phase-0,tier-core,e01
+27,Subtask,Rollback script and runbook,Part of [E01-02] CI/CD pipeline to VPS,High,22,,,phase-0,tier-core,e01
+28,Story,[E01-03] Observability and secrets management,"As a platform operator, I want metrics, uptime alerts and managed secrets so that I know when something breaks and no secret lives in the repo.
+
+Acceptance criteria:
+* Prometheus and Grafana show API latency, queue lag and ClickHouse health
+* Uptime alerts reach my phone within 2 minutes of an outage
+* Secrets are encrypted (sops or Docker secrets) and rotated without redeploying code
+
+Tier: Platform (all tiers)
+Phase 0: Foundation and validation
+Story ID: E01-03",Medium,1,,5,phase-0,tier-core,e01
+29,Subtask,Structured JSON logging,Part of [E01-03] Observability and secrets management,Medium,28,,,phase-0,tier-core,e01
+30,Subtask,Prometheus metrics endpoints on every service,Part of [E01-03] Observability and secrets management,Medium,28,,,phase-0,tier-core,e01
+31,Subtask,Grafana dashboards for the platform,Part of [E01-03] Observability and secrets management,Medium,28,,,phase-0,tier-core,e01
+32,Subtask,Uptime monitor and phone alerting,Part of [E01-03] Observability and secrets management,Medium,28,,,phase-0,tier-core,e01
+33,Subtask,Secrets management with sops/age,Part of [E01-03] Observability and secrets management,Medium,28,,,phase-0,tier-core,e01
+34,Story,[E01-04] Backups and disaster recovery,"As a platform operator, I want automated offsite backups with tested restores so that a disk failure or bad migration cannot destroy customer data.
+
+Acceptance criteria:
+* Nightly Postgres dump and ClickHouse backup go to an offsite encrypted repository
+* A full restore is rehearsed on a clean machine and timed
+* Backup failures alert me
+
+Tier: Platform (all tiers)
+Phase 1: MVP (Free tier)
+Story ID: E01-04",Medium,1,,3,phase-1,tier-core,e01
+35,Subtask,Backup scripts for Postgres and ClickHouse,Part of [E01-04] Backups and disaster recovery,Medium,34,,,phase-1,tier-core,e01
+36,Subtask,Offsite encrypted repository with retention policy,Part of [E01-04] Backups and disaster recovery,Medium,34,,,phase-1,tier-core,e01
+37,Subtask,Restore runbook and quarterly drill,Part of [E01-04] Backups and disaster recovery,Medium,34,,,phase-1,tier-core,e01
+38,Subtask,Failure alerting,Part of [E01-04] Backups and disaster recovery,Medium,34,,,phase-1,tier-core,e01
+39,Story,[E02-01] Tenant signup and email verification,"As a business owner, I want to sign up and verify my email so that I can start monitoring my servers on the Free plan.
+
+Acceptance criteria:
+* Signup creates a tenant on the Free plan and an owner user
+* Login is blocked until the email is verified
+* Duplicate emails and disposable domains are rejected
+
+Tier: Free
+Phase 1: MVP (Free tier)
+Story ID: E02-01",Highest,2,,5,phase-1,tier-free,e02
+40,Subtask,Tenants and users schema with migrations,Part of [E02-01] Tenant signup and email verification,Highest,39,,,phase-1,tier-free,e02
+41,Subtask,Signup API and validation,Part of [E02-01] Tenant signup and email verification,Highest,39,,,phase-1,tier-free,e02
+42,Subtask,Verification email and token expiry,Part of [E02-01] Tenant signup and email verification,Highest,39,,,phase-1,tier-free,e02
+43,Subtask,Signup and verify pages in the UI,Part of [E02-01] Tenant signup and email verification,Highest,39,,,phase-1,tier-free,e02
+44,Story,"[E02-02] Login, sessions and two-factor authentication","As a user, I want secure login with optional 2FA so that my account and the data behind it are protected.
+
+Acceptance criteria:
+* Short-lived access tokens with refresh rotation
+* TOTP 2FA can be enabled, and is mandatory for owners on paid plans
+* Login is rate-limited with temporary lockout
+
+Tier: Platform (all tiers)
+Phase 1: MVP (Free tier)
+Story ID: E02-02",High,2,,5,phase-1,tier-core,e02
+45,Subtask,Auth endpoints and token handling,"Part of [E02-02] Login, sessions and two-factor authentication",High,44,,,phase-1,tier-core,e02
+46,Subtask,TOTP enrollment and recovery codes,"Part of [E02-02] Login, sessions and two-factor authentication",High,44,,,phase-1,tier-core,e02
+47,Subtask,Rate limiting and lockout,"Part of [E02-02] Login, sessions and two-factor authentication",High,44,,,phase-1,tier-core,e02
+48,Subtask,Password reset flow,"Part of [E02-02] Login, sessions and two-factor authentication",High,44,,,phase-1,tier-core,e02
+49,Story,[E02-03] Tenant isolation enforcement,"As a business owner, I want a guarantee that no other customer can see my data so that I can trust the platform with my logs.
+
+Acceptance criteria:
+* Postgres queries are tenant-scoped through row-level security
+* Every ClickHouse query passes through a layer that forces the tenant filter
+* An automated cross-tenant test suite fails the build on any leak
+
+Tier: Platform (all tiers)
+Phase 1: MVP (Free tier)
+Story ID: E02-03",Highest,2,,8,phase-1,tier-core,e02
+50,Subtask,Write the threat model for tenant data,Part of [E02-03] Tenant isolation enforcement,Highest,49,,,phase-1,tier-core,e02
+51,Subtask,Postgres RLS policies and tests,Part of [E02-03] Tenant isolation enforcement,Highest,49,,,phase-1,tier-core,e02
+52,Subtask,ClickHouse tenant-filter query layer,Part of [E02-03] Tenant isolation enforcement,Highest,49,,,phase-1,tier-core,e02
+53,Subtask,Cross-tenant penetration test suite in CI,Part of [E02-03] Tenant isolation enforcement,Highest,49,,,phase-1,tier-core,e02
+54,Story,[E02-04] Enrollment tokens and API keys,"As a IT admin, I want revocable tokens to enroll hosts and call the API so that I control which machines send data.
+
+Acceptance criteria:
+* Tokens are hashed at rest and shown only once
+* Revoking a token stops its hosts within 60 seconds
+* Tokens are scoped (enroll, ingest, read)
+
+Tier: Platform (all tiers)
+Phase 1: MVP (Free tier)
+Story ID: E02-04",High,2,,5,phase-1,tier-core,e02
+55,Subtask,Token model and hashing,Part of [E02-04] Enrollment tokens and API keys,High,54,,,phase-1,tier-core,e02
+56,Subtask,Token management UI,Part of [E02-04] Enrollment tokens and API keys,High,54,,,phase-1,tier-core,e02
+57,Subtask,Revocation check in ingestion path,Part of [E02-04] Enrollment tokens and API keys,High,54,,,phase-1,tier-core,e02
+58,Subtask,Scope enforcement tests,Part of [E02-04] Enrollment tokens and API keys,High,54,,,phase-1,tier-core,e02
+59,Story,[E02-05] Role-based access control,"As a business owner, I want owner, admin, analyst and viewer roles so that staff only do what their job needs.
+
+Acceptance criteria:
+* Viewers cannot change settings or triage alerts
+* Analysts can triage and manage cases but not billing
+* Every API route declares its required role
+
+Tier: Silver
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E02-05",Medium,2,,5,phase-2,tier-silver,e02
+60,Subtask,Roles and permissions model,Part of [E02-05] Role-based access control,Medium,59,,,phase-2,tier-silver,e02
+61,Subtask,Route-level enforcement,Part of [E02-05] Role-based access control,Medium,59,,,phase-2,tier-silver,e02
+62,Subtask,Team management UI with invitations,Part of [E02-05] Role-based access control,Medium,59,,,phase-2,tier-silver,e02
+63,Subtask,Role tests,Part of [E02-05] Role-based access control,Medium,59,,,phase-2,tier-silver,e02
+64,Story,[E02-06] Audit log,"As a business owner, I want an immutable log of administrative actions so that I can see who changed what and when.
+
+Acceptance criteria:
+* Logins, setting changes, token changes, plan changes and response actions are logged
+* Entries cannot be edited or deleted through the API
+* Owners can filter and export the log
+
+Tier: Silver
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E02-06",Medium,2,,3,phase-2,tier-silver,e02
+65,Subtask,Audit event schema,Part of [E02-06] Audit log,Medium,64,,,phase-2,tier-silver,e02
+66,Subtask,Write-path helper used by all modules,Part of [E02-06] Audit log,Medium,64,,,phase-2,tier-silver,e02
+67,Subtask,Audit log UI and export,Part of [E02-06] Audit log,Medium,64,,,phase-2,tier-silver,e02
+68,Story,[E03-01] Plan and feature-flag schema,"As a platform operator, I want plans, features and quotas stored as data so that I can change tier contents without a deploy.
+
+Acceptance criteria:
+* Free, Silver, Gold and Diamond are seeded with feature flags and quotas (hosts, retention, users, sensors)
+* `can(tenant, feature)` and `limit(tenant, quota)` helpers exist
+* Changing a plan row takes effect within 5 minutes
+
+Tier: Platform (all tiers)
+Phase 1: MVP (Free tier)
+Story ID: E03-01",Highest,3,,5,phase-1,tier-core,e03
+69,Subtask,"Schema: plans, features, plan_features, quotas, tenant_plan",Part of [E03-01] Plan and feature-flag schema,Highest,68,,,phase-1,tier-core,e03
+70,Subtask,Seed migration with the tier matrix,Part of [E03-01] Plan and feature-flag schema,Highest,68,,,phase-1,tier-core,e03
+71,Subtask,Entitlement service with caching,Part of [E03-01] Plan and feature-flag schema,Highest,68,,,phase-1,tier-core,e03
+72,Subtask,Unit tests for edge cases,Part of [E03-01] Plan and feature-flag schema,Highest,68,,,phase-1,tier-core,e03
+73,Story,[E03-02] Entitlement middleware,"As a platform operator, I want limits enforced at ingestion, detection, response and UI so that locked features are really locked.
+
+Acceptance criteria:
+* Calling a feature outside the plan returns 402 with an upgrade hint
+* Entitlement cache is invalidated on plan change
+* Each enforcement point has an automated test per tier
+
+Tier: Platform (all tiers)
+Phase 1: MVP (Free tier)
+Story ID: E03-02",High,3,,5,phase-1,tier-core,e03
+74,Subtask,API middleware and decorators,Part of [E03-02] Entitlement middleware,High,73,,,phase-1,tier-core,e03
+75,Subtask,Detection worker rule-pack filtering by plan,Part of [E03-02] Entitlement middleware,High,73,,,phase-1,tier-core,e03
+76,Subtask,Response action gating,Part of [E03-02] Entitlement middleware,High,73,,,phase-1,tier-core,e03
+77,Subtask,UI feature gating hook,Part of [E03-02] Entitlement middleware,High,73,,,phase-1,tier-core,e03
+78,Subtask,Per-tier integration tests,Part of [E03-02] Entitlement middleware,High,73,,,phase-1,tier-core,e03
+79,Story,[E03-03] Host and volume quota enforcement,"As a platform operator, I want graceful handling of hosts and events over the plan limit so that cost stays bounded without surprising customers.
+
+Acceptance criteria:
+* Hosts above the limit are refused with a clear message
+* Warning emails at 80% and 100% of daily event volume
+* Over-limit events are dropped lowest severity first, never crashing ingestion
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E03-03",High,3,,5,phase-2,tier-core,e03
+80,Subtask,Host count check at enrollment,Part of [E03-03] Host and volume quota enforcement,High,79,,,phase-2,tier-core,e03
+81,Subtask,Daily event counters in Redis,Part of [E03-03] Host and volume quota enforcement,High,79,,,phase-2,tier-core,e03
+82,Subtask,Drop and sampling policy,Part of [E03-03] Host and volume quota enforcement,High,79,,,phase-2,tier-core,e03
+83,Subtask,Quota warning emails,Part of [E03-03] Host and volume quota enforcement,High,79,,,phase-2,tier-core,e03
+84,Story,[E03-04] Usage metering and dashboard,"As a IT admin, I want to see hosts, events and storage against my plan so that I know when to upgrade.
+
+Acceptance criteria:
+* Daily usage per tenant is recorded
+* Usage page shows consumption versus limits
+* Operator view lists top consumers
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E03-04",Medium,3,,3,phase-2,tier-core,e03
+85,Subtask,usage_daily table and aggregation job,Part of [E03-04] Usage metering and dashboard,Medium,84,,,phase-2,tier-core,e03
+86,Subtask,Usage UI,Part of [E03-04] Usage metering and dashboard,Medium,84,,,phase-2,tier-core,e03
+87,Subtask,Operator report,Part of [E03-04] Usage metering and dashboard,Medium,84,,,phase-2,tier-core,e03
+88,Story,[E03-05] Retention enforcement per tier,"As a platform operator, I want event TTL driven by the tenant's plan so that storage cost matches what customers pay.
+
+Acceptance criteria:
+* ClickHouse TTL differs per tier
+* A plan change updates retention after the downgrade grace period
+* Purge jobs are logged
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E03-05",Medium,3,,3,phase-2,tier-core,e03
+89,Subtask,Per-tenant TTL strategy (TTL with tenant-tier column or scheduled deletes),Part of [E03-05] Retention enforcement per tier,Medium,88,,,phase-2,tier-core,e03
+90,Subtask,Grace-period scheduler,Part of [E03-05] Retention enforcement per tier,Medium,88,,,phase-2,tier-core,e03
+91,Subtask,Purge audit log,Part of [E03-05] Retention enforcement per tier,Medium,88,,,phase-2,tier-core,e03
+92,Story,[E04-01] Linux log collector installer (Vector),"As a IT admin, I want a one-line install that starts shipping logs so that I can onboard a server in under 5 minutes.
+
+Acceptance criteria:
+* The install script takes an enrollment token and installs Vector as a systemd service
+* auth.log, syslog and web server logs ship over TLS
+* Works on Ubuntu, Debian and Rocky/RHEL; uninstall script removes everything
+
+Tier: Free
+Phase 1: MVP (Free tier)
+Story ID: E04-01",Highest,4,,8,phase-1,tier-free,e04
+93,Subtask,Vector config templates,Part of [E04-01] Linux log collector installer (Vector),Highest,92,,,phase-1,tier-free,e04
+94,Subtask,install.sh and uninstall.sh,Part of [E04-01] Linux log collector installer (Vector),Highest,92,,,phase-1,tier-free,e04
+95,Subtask,systemd unit and permissions,Part of [E04-01] Linux log collector installer (Vector),Highest,92,,,phase-1,tier-free,e04
+96,Subtask,TLS and token authentication,Part of [E04-01] Linux log collector installer (Vector),Highest,92,,,phase-1,tier-free,e04
+97,Subtask,Test matrix on three distros,Part of [E04-01] Linux log collector installer (Vector),Highest,92,,,phase-1,tier-free,e04
+98,Story,[E04-02] Host heartbeat and offline detection,"As a IT admin, I want to know when a monitored host stops reporting so that a silent host is not mistaken for a healthy one.
+
+Acceptance criteria:
+* Heartbeat every 60 seconds
+* Host shows offline after 5 minutes of silence
+* Offline hosts generate an alert on Silver and above
+
+Tier: Free
+Phase 1: MVP (Free tier)
+Story ID: E04-02",High,4,,3,phase-1,tier-free,e04
+99,Subtask,Heartbeat event and endpoint,Part of [E04-02] Host heartbeat and offline detection,High,98,,,phase-1,tier-free,e04
+100,Subtask,Offline sweeper job,Part of [E04-02] Host heartbeat and offline detection,High,98,,,phase-1,tier-free,e04
+101,Subtask,Host status in UI,Part of [E04-02] Host heartbeat and offline detection,High,98,,,phase-1,tier-free,e04
+102,Story,[E04-03] Osquery TLS enrollment,"As a IT admin, I want osquery agents enrolling against the platform so that I get inventory, FIM and on-demand queries.
+
+Acceptance criteria:
+* Platform implements osquery TLS enroll, config, log and distributed endpoints
+* Config is delivered per tenant and tier
+* Results flow into the ingestion pipeline
+
+Tier: Silver
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E04-03",High,4,,8,phase-2,tier-silver,e04
+103,Subtask,Osquery TLS endpoints in FastAPI,Part of [E04-03] Osquery TLS enrollment,High,102,,,phase-2,tier-silver,e04
+104,Subtask,Node key management,Part of [E04-03] Osquery TLS enrollment,High,102,,,phase-2,tier-silver,e04
+105,Subtask,Config generator per plan,Part of [E04-03] Osquery TLS enrollment,High,102,,,phase-2,tier-silver,e04
+106,Subtask,Result normalization,Part of [E04-03] Osquery TLS enrollment,High,102,,,phase-2,tier-silver,e04
+107,Subtask,Install script extension,Part of [E04-03] Osquery TLS enrollment,High,102,,,phase-2,tier-silver,e04
+108,Story,[E04-04] Agent configuration management and updates,"As a platform operator, I want versioned configs and a safe update channel so that I can fix or improve agents without visiting customers.
+
+Acceptance criteria:
+* Configs are versioned and signed
+* Updates roll out in stages and can be halted
+* Agents report their version and config hash
+
+Tier: Silver
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E04-04",Medium,4,,5,phase-2,tier-silver,e04
+109,Subtask,Config versioning,Part of [E04-04] Agent configuration management and updates,Medium,108,,,phase-2,tier-silver,e04
+110,Subtask,Signing and verification,Part of [E04-04] Agent configuration management and updates,Medium,108,,,phase-2,tier-silver,e04
+111,Subtask,Staged rollout controls,Part of [E04-04] Agent configuration management and updates,Medium,108,,,phase-2,tier-silver,e04
+112,Subtask,Agent version dashboard,Part of [E04-04] Agent configuration management and updates,Medium,108,,,phase-2,tier-silver,e04
+113,Story,[E04-05] Windows agent support,"As a IT admin, I want to monitor Windows servers and workstations so that my whole estate is covered.
+
+Acceptance criteria:
+* Windows Event Log shipped (security, system, PowerShell)
+* MSI installer with enrollment token
+* Windows detection rules in the Gold pack
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E04-05",Medium,4,,13,phase-3,tier-gold,e04
+114,Subtask,Vector Windows config,Part of [E04-05] Windows agent support,Medium,113,,,phase-3,tier-gold,e04
+115,Subtask,Osquery on Windows,Part of [E04-05] Windows agent support,Medium,113,,,phase-3,tier-gold,e04
+116,Subtask,MSI packaging and signing,Part of [E04-05] Windows agent support,Medium,113,,,phase-3,tier-gold,e04
+117,Subtask,Windows field mapping and rules,Part of [E04-05] Windows agent support,Medium,113,,,phase-3,tier-gold,e04
+118,Subtask,"Test matrix (Server 2019/2022, Windows 11)",Part of [E04-05] Windows agent support,Medium,113,,,phase-3,tier-gold,e04
+119,Story,[E04-06] Agent tamper detection,"As a business owner, I want an alert if monitoring is disabled or altered so that an attacker cannot quietly blind me.
+
+Acceptance criteria:
+* Alert when agent service stops or config hash changes
+* Alert when heartbeat is replayed or spoofed
+* Tamper alerts are high severity
+
+Tier: Diamond
+Phase 4: Diamond tier
+Story ID: E04-06",Low,4,,3,phase-4,tier-diamond,e04
+120,Subtask,Config hash reporting,Part of [E04-06] Agent tamper detection,Low,119,,,phase-4,tier-diamond,e04
+121,Subtask,Service state reporting,Part of [E04-06] Agent tamper detection,Low,119,,,phase-4,tier-diamond,e04
+122,Subtask,Tamper rules,Part of [E04-06] Agent tamper detection,Low,119,,,phase-4,tier-diamond,e04
+123,Story,[E05-01] Ingestion API,"As a agent, I want a batch endpoint that accepts compressed events so that data arrives efficiently and securely.
+
+Acceptance criteria:
+* POST /v1/events accepts gzip batches and returns 202
+* Tenant is derived from the token, never from the payload
+* Sustains 1,000 events/second on a 2 vCPU VM; oversized or malformed batches are rejected
+
+Tier: Platform (all tiers)
+Phase 1: MVP (Free tier)
+Story ID: E05-01",Highest,5,,8,phase-1,tier-core,e05
+124,Subtask,FastAPI endpoint and schema validation,Part of [E05-01] Ingestion API,Highest,123,,,phase-1,tier-core,e05
+125,Subtask,Token authentication and tenant resolution,Part of [E05-01] Ingestion API,Highest,123,,,phase-1,tier-core,e05
+126,Subtask,Size limits and rate limits,Part of [E05-01] Ingestion API,Highest,123,,,phase-1,tier-core,e05
+127,Subtask,Load test and tuning,Part of [E05-01] Ingestion API,Highest,123,,,phase-1,tier-core,e05
+128,Story,[E05-02] Event normalization and parsers,"As a detection engineer, I want a common event schema and parsers for core log types so that rules are written once against stable fields.
+
+Acceptance criteria:
+* Normalized schema covers time, host, user, source IP, category, action and outcome
+* Parsers exist for auth.log/syslog, nginx/apache and sshd
+* Unparseable lines are stored raw and counted
+
+Tier: Platform (all tiers)
+Phase 1: MVP (Free tier)
+Story ID: E05-02",Highest,5,,8,phase-1,tier-core,e05
+129,Subtask,Define the schema document,Part of [E05-02] Event normalization and parsers,Highest,128,,,phase-1,tier-core,e05
+130,Subtask,Parser library with fixtures,Part of [E05-02] Event normalization and parsers,Highest,128,,,phase-1,tier-core,e05
+131,Subtask,Parse-failure metrics,Part of [E05-02] Event normalization and parsers,Highest,128,,,phase-1,tier-core,e05
+132,Subtask,Schema versioning approach,Part of [E05-02] Event normalization and parsers,Highest,128,,,phase-1,tier-core,e05
+133,Story,[E05-03] Queue and ClickHouse writer,"As a platform operator, I want a buffered, batched writer into ClickHouse so that short outages do not lose events.
+
+Acceptance criteria:
+* Redis Streams with consumer groups buffers events
+* ClickHouse inserts are batched and deduplicated
+* A 30-minute ClickHouse outage causes no event loss and lag drains afterwards
+
+Tier: Platform (all tiers)
+Phase 1: MVP (Free tier)
+Story ID: E05-03",Highest,5,,8,phase-1,tier-core,e05
+134,Subtask,Stream producer in the API,Part of [E05-03] Queue and ClickHouse writer,Highest,133,,,phase-1,tier-core,e05
+135,Subtask,Consumer with batching and retries,Part of [E05-03] Queue and ClickHouse writer,Highest,133,,,phase-1,tier-core,e05
+136,Subtask,Dead-letter handling,Part of [E05-03] Queue and ClickHouse writer,Highest,133,,,phase-1,tier-core,e05
+137,Subtask,Lag metrics and alerts,Part of [E05-03] Queue and ClickHouse writer,Highest,133,,,phase-1,tier-core,e05
+138,Subtask,Outage drill test,Part of [E05-03] Queue and ClickHouse writer,Highest,133,,,phase-1,tier-core,e05
+139,Story,[E05-04] ClickHouse schema and partitioning,"As a platform operator, I want an events schema optimized for tenant-scoped time queries so that searches and detection queries stay fast and cheap.
+
+Acceptance criteria:
+* Table ordered by tenant, time and host with monthly partitions
+* Materialized views feed dashboards
+* Query benchmarks documented for 10M events per tenant
+
+Tier: Platform (all tiers)
+Phase 1: MVP (Free tier)
+Story ID: E05-04",Highest,5,,5,phase-1,tier-core,e05
+140,Subtask,Events table design,Part of [E05-04] ClickHouse schema and partitioning,Highest,139,,,phase-1,tier-core,e05
+141,Subtask,Aggregate materialized views,Part of [E05-04] ClickHouse schema and partitioning,Highest,139,,,phase-1,tier-core,e05
+142,Subtask,Skip indexes,Part of [E05-04] ClickHouse schema and partitioning,Highest,139,,,phase-1,tier-core,e05
+143,Subtask,Benchmark script,Part of [E05-04] ClickHouse schema and partitioning,Highest,139,,,phase-1,tier-core,e05
+144,Story,[E05-05] Log search,"As a analyst, I want to search raw logs by time, host and field so that I can investigate an alert.
+
+Acceptance criteria:
+* Search returns within 3 seconds for 7 days of data
+* Filters, free text and saved searches
+* CSV export on Silver and above
+
+Tier: Silver
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E05-05",High,5,,5,phase-2,tier-silver,e05
+145,Subtask,Search API with query builder,Part of [E05-05] Log search,High,144,,,phase-2,tier-silver,e05
+146,Subtask,Search UI,Part of [E05-05] Log search,High,144,,,phase-2,tier-silver,e05
+147,Subtask,Saved searches,Part of [E05-05] Log search,High,144,,,phase-2,tier-silver,e05
+148,Subtask,CSV export,Part of [E05-05] Log search,High,144,,,phase-2,tier-silver,e05
+149,Story,[E06-01] Sigma to ClickHouse compiler,"As a detection engineer, I want Sigma rules compiled into ClickHouse SQL so that I can use the large public rule library.
+
+Acceptance criteria:
+* pySigma backend generates SQL against the normalized schema
+* 20 sample rules compile and return expected results on fixtures
+* Unsupported rule features are flagged, not silently skipped
+
+Tier: Platform (all tiers)
+Phase 1: MVP (Free tier)
+Story ID: E06-01",Highest,6,,13,phase-1,tier-core,e06
+150,Subtask,Field mapping pipeline,Part of [E06-01] Sigma to ClickHouse compiler,Highest,149,,,phase-1,tier-core,e06
+151,Subtask,ClickHouse backend and condition handling,Part of [E06-01] Sigma to ClickHouse compiler,Highest,149,,,phase-1,tier-core,e06
+152,Subtask,Aggregation and correlation support,Part of [E06-01] Sigma to ClickHouse compiler,Highest,149,,,phase-1,tier-core,e06
+153,Subtask,Fixture-based tests,Part of [E06-01] Sigma to ClickHouse compiler,Highest,149,,,phase-1,tier-core,e06
+154,Subtask,Unsupported-feature report,Part of [E06-01] Sigma to ClickHouse compiler,Highest,149,,,phase-1,tier-core,e06
+155,Story,[E06-02] Scheduled detection runner,"As a platform operator, I want a worker that runs rules per tenant on a schedule so that alerts are produced without duplicates or gaps.
+
+Acceptance criteria:
+* Frequency depends on plan (Free 15 min, Silver 5 min, Gold 1 min)
+* Watermarks prevent reprocessing after restarts
+* Queries have time and memory limits and failures are logged per rule
+
+Tier: Platform (all tiers)
+Phase 1: MVP (Free tier)
+Story ID: E06-02",Highest,6,,8,phase-1,tier-core,e06
+156,Subtask,Scheduler and per-tenant queueing,Part of [E06-02] Scheduled detection runner,Highest,155,,,phase-1,tier-core,e06
+157,Subtask,Watermark storage,Part of [E06-02] Scheduled detection runner,Highest,155,,,phase-1,tier-core,e06
+158,Subtask,Query guardrails,Part of [E06-02] Scheduled detection runner,Highest,155,,,phase-1,tier-core,e06
+159,Subtask,Runner metrics,Part of [E06-02] Scheduled detection runner,Highest,155,,,phase-1,tier-core,e06
+160,Story,[E06-03] Core Linux rule pack,"As a business owner, I want ready-made detections for common Linux attacks so that I get value without writing rules.
+
+Acceptance criteria:
+* 20-30 curated rules (SSH brute force, new sudo user, web scanning, suspicious cron and others) tagged with MITRE ATT&CK
+* Every rule has a true-positive and false-positive fixture
+* Each alert explains what happened and what to do
+
+Tier: Free
+Phase 1: MVP (Free tier)
+Story ID: E06-03",Highest,6,,8,phase-1,tier-free,e06
+161,Subtask,Select and adapt Sigma rules,Part of [E06-03] Core Linux rule pack,Highest,160,,,phase-1,tier-free,e06
+162,Subtask,Write fixtures,Part of [E06-03] Core Linux rule pack,Highest,160,,,phase-1,tier-free,e06
+163,Subtask,Write analyst guidance text,Part of [E06-03] Core Linux rule pack,Highest,160,,,phase-1,tier-free,e06
+164,Subtask,False-positive review on pilot data,Part of [E06-03] Core Linux rule pack,Highest,160,,,phase-1,tier-free,e06
+165,Story,[E06-04] Alert deduplication and grouping,"As a analyst, I want repeated hits grouped into one alert so that I am not flooded by noise.
+
+Acceptance criteria:
+* Same rule and entity within a window becomes one alert with a count
+* Severity can escalate when counts cross thresholds
+* Grouping window is configurable on Silver and above
+
+Tier: Platform (all tiers)
+Phase 1: MVP (Free tier)
+Story ID: E06-04",High,6,,5,phase-1,tier-core,e06
+166,Subtask,Fingerprinting logic,Part of [E06-04] Alert deduplication and grouping,High,165,,,phase-1,tier-core,e06
+167,Subtask,Alert upsert with counters,Part of [E06-04] Alert deduplication and grouping,High,165,,,phase-1,tier-core,e06
+168,Subtask,Escalation thresholds,Part of [E06-04] Alert deduplication and grouping,High,165,,,phase-1,tier-core,e06
+169,Story,[E06-05] Rule management and tuning,"As a analyst, I want to enable, disable, tune and suppress rules so that false positives can be fixed without support.
+
+Acceptance criteria:
+* Rules can be toggled and thresholds adjusted per tenant
+* Suppression by host, user or IP with expiry
+* Custom Sigma upload on Gold and above, with validation
+
+Tier: Silver
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E06-05",High,6,,8,phase-2,tier-silver,e06
+170,Subtask,Rule override model,Part of [E06-05] Rule management and tuning,High,169,,,phase-2,tier-silver,e06
+171,Subtask,Suppression engine,Part of [E06-05] Rule management and tuning,High,169,,,phase-2,tier-silver,e06
+172,Subtask,Rule management UI,Part of [E06-05] Rule management and tuning,High,169,,,phase-2,tier-silver,e06
+173,Subtask,Custom rule validator and sandbox,Part of [E06-05] Rule management and tuning,High,169,,,phase-2,tier-silver,e06
+174,Story,[E06-06] Threat-intelligence enrichment,"As a analyst, I want alerts enriched with IP reputation and geolocation so that I can judge severity quickly.
+
+Acceptance criteria:
+* IP reputation lookups are cached and rate-limited
+* GeoIP data is shown on alerts
+* Gold and above can ingest MISP feeds
+
+Tier: Silver
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E06-06",Medium,6,,5,phase-2,tier-silver,e06
+175,Subtask,Enrichment worker and cache,Part of [E06-06] Threat-intelligence enrichment,Medium,174,,,phase-2,tier-silver,e06
+176,Subtask,GeoIP database update job,Part of [E06-06] Threat-intelligence enrichment,Medium,174,,,phase-2,tier-silver,e06
+177,Subtask,Provider abstraction and fallbacks,Part of [E06-06] Threat-intelligence enrichment,Medium,174,,,phase-2,tier-silver,e06
+178,Subtask,MISP feed ingestion (Gold),Part of [E06-06] Threat-intelligence enrichment,Medium,174,,,phase-2,tier-silver,e06
+179,Story,[E06-07] Rule pack QA and release pipeline,"As a detection engineer, I want CI that validates and publishes rule packs so that bad rules never reach customers.
+
+Acceptance criteria:
+* CI replays fixtures and measures runtime on a large dataset
+* Packs are versioned and published by tier
+* Rollback of a rule pack is one action
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E06-07",Medium,6,,5,phase-3,tier-gold,e06
+180,Subtask,Rule repo and CI,Part of [E06-07] Rule pack QA and release pipeline,Medium,179,,,phase-3,tier-gold,e06
+181,Subtask,Replay harness,Part of [E06-07] Rule pack QA and release pipeline,Medium,179,,,phase-3,tier-gold,e06
+182,Subtask,Pack publishing and rollback,Part of [E06-07] Rule pack QA and release pipeline,Medium,179,,,phase-3,tier-gold,e06
+183,Story,[E06-08] Statistical anomaly baselines,"As a business owner, I want alerts for unusual behaviour such as odd login times so that I catch attacks that have no signature.
+
+Acceptance criteria:
+* Per-host baselines for logins, volume and process rates
+* Anomaly alerts include the baseline and the deviation
+* Baselines can be reset
+
+Tier: Diamond
+Phase 4: Diamond tier
+Story ID: E06-08",Low,6,,8,phase-4,tier-diamond,e06
+184,Subtask,Baseline computation in ClickHouse,Part of [E06-08] Statistical anomaly baselines,Low,183,,,phase-4,tier-diamond,e06
+185,Subtask,Anomaly rule type,Part of [E06-08] Statistical anomaly baselines,Low,183,,,phase-4,tier-diamond,e06
+186,Subtask,Explainability in alert detail,Part of [E06-08] Statistical anomaly baselines,Low,183,,,phase-4,tier-diamond,e06
+187,Story,[E07-01] Alert list and detail UI,"As a analyst, I want to filter alerts and open full details so that I can triage quickly.
+
+Acceptance criteria:
+* List filters by severity, status, host and time
+* Detail view shows rule, MITRE tags, raw events, enrichment and guidance
+* Acknowledge, close and add notes
+
+Tier: Free
+Phase 1: MVP (Free tier)
+Story ID: E07-01",Highest,7,,8,phase-1,tier-free,e07
+188,Subtask,Alerts API,Part of [E07-01] Alert list and detail UI,Highest,187,,,phase-1,tier-free,e07
+189,Subtask,Alert list page,Part of [E07-01] Alert list and detail UI,Highest,187,,,phase-1,tier-free,e07
+190,Subtask,Alert detail page,Part of [E07-01] Alert list and detail UI,Highest,187,,,phase-1,tier-free,e07
+191,Subtask,Status workflow,Part of [E07-01] Alert list and detail UI,Highest,187,,,phase-1,tier-free,e07
+192,Subtask,UI tests,Part of [E07-01] Alert list and detail UI,Highest,187,,,phase-1,tier-free,e07
+193,Story,[E07-02] Email notifications,"As a business owner, I want emails for important alerts so that I find out even when I am not logged in.
+
+Acceptance criteria:
+* Severity threshold per user
+* Immediate or digest mode
+* Rate limits prevent storms; unsubscribe works
+
+Tier: Free
+Phase 1: MVP (Free tier)
+Story ID: E07-02",Highest,7,,3,phase-1,tier-free,e07
+194,Subtask,Notification service and templates,Part of [E07-02] Email notifications,Highest,193,,,phase-1,tier-free,e07
+195,Subtask,Preferences model,Part of [E07-02] Email notifications,Highest,193,,,phase-1,tier-free,e07
+196,Subtask,Digest job,Part of [E07-02] Email notifications,Highest,193,,,phase-1,tier-free,e07
+197,Subtask,Rate limiter,Part of [E07-02] Email notifications,Highest,193,,,phase-1,tier-free,e07
+198,Story,"[E07-03] Slack, Teams and webhook notifications","As a IT admin, I want alerts in the tools my team uses so that response is faster.
+
+Acceptance criteria:
+* Slack, Microsoft Teams and generic webhooks can be configured per tenant
+* Failed deliveries retry and are visible
+* Messages link back to the alert
+
+Tier: Silver
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E07-03",High,7,,5,phase-2,tier-silver,e07
+199,Subtask,Channel integrations,"Part of [E07-03] Slack, Teams and webhook notifications",High,198,,,phase-2,tier-silver,e07
+200,Subtask,Retry and delivery log,"Part of [E07-03] Slack, Teams and webhook notifications",High,198,,,phase-2,tier-silver,e07
+201,Subtask,Channel configuration UI,"Part of [E07-03] Slack, Teams and webhook notifications",High,198,,,phase-2,tier-silver,e07
+202,Story,[E07-04] Case management,"As a analyst, I want to group alerts into cases and track an investigation so that incidents are handled as a process.
+
+Acceptance criteria:
+* Create a case from one or many alerts
+* Assign, set status and priority, comment, attach evidence
+* Timeline records every change
+
+Tier: Silver
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E07-04",High,7,,13,phase-2,tier-silver,e07
+203,Subtask,Case schema and API,Part of [E07-04] Case management,High,202,,,phase-2,tier-silver,e07
+204,Subtask,Case list and detail UI,Part of [E07-04] Case management,High,202,,,phase-2,tier-silver,e07
+205,Subtask,Comments and attachments,Part of [E07-04] Case management,High,202,,,phase-2,tier-silver,e07
+206,Subtask,Timeline and audit,Part of [E07-04] Case management,High,202,,,phase-2,tier-silver,e07
+207,Subtask,Alert-to-case linking,Part of [E07-04] Case management,High,202,,,phase-2,tier-silver,e07
+208,Story,[E07-05] SMS alerts,"As a business owner, I want SMS for critical alerts so that I am reachable when email is not enough.
+
+Acceptance criteria:
+* Critical alerts can trigger SMS through a local provider such as Africa's Talking
+* Per-plan monthly SMS allowance
+* Delivery receipts are stored
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E07-05",Medium,7,,3,phase-3,tier-gold,e07
+209,Subtask,SMS provider integration,Part of [E07-05] SMS alerts,Medium,208,,,phase-3,tier-gold,e07
+210,Subtask,Allowance tracking,Part of [E07-05] SMS alerts,Medium,208,,,phase-3,tier-gold,e07
+211,Subtask,Delivery receipts,Part of [E07-05] SMS alerts,Medium,208,,,phase-3,tier-gold,e07
+212,Story,[E07-06] Incident report export,"As a business owner, I want a PDF incident report so that I can share findings with management or auditors.
+
+Acceptance criteria:
+* Report includes timeline, affected hosts, actions and recommendations
+* Branded PDF is generated within 30 seconds
+* Reports are stored and re-downloadable
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E07-06",Medium,7,,5,phase-3,tier-gold,e07
+213,Subtask,Report template,Part of [E07-06] Incident report export,Medium,212,,,phase-3,tier-gold,e07
+214,Subtask,PDF generation service,Part of [E07-06] Incident report export,Medium,212,,,phase-3,tier-gold,e07
+215,Subtask,Report history,Part of [E07-06] Incident report export,Medium,212,,,phase-3,tier-gold,e07
+216,Story,[E07-07] Escalation and SLA policies,"As a business owner, I want unacknowledged critical alerts to escalate so that nothing critical is ignored overnight.
+
+Acceptance criteria:
+* Escalation chain with timers per severity
+* Escalation through SMS or voice
+* SLA breach is reported
+
+Tier: Diamond
+Phase 4: Diamond tier
+Story ID: E07-07",Low,7,,5,phase-4,tier-diamond,e07
+217,Subtask,Escalation policy model,Part of [E07-07] Escalation and SLA policies,Low,216,,,phase-4,tier-diamond,e07
+218,Subtask,Timer worker,Part of [E07-07] Escalation and SLA policies,Low,216,,,phase-4,tier-diamond,e07
+219,Subtask,SLA reports,Part of [E07-07] Escalation and SLA policies,Low,216,,,phase-4,tier-diamond,e07
+220,Story,[E08-01] FIM policy and collection,"As a IT admin, I want default critical paths monitored automatically so that tampering is detected without configuration.
+
+Acceptance criteria:
+* Default policy covers /etc, system binaries, SSH keys, cron and web roots
+* Changes appear in the platform within 1 minute
+* Noisy paths are excluded by default
+
+Tier: Silver
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E08-01",High,8,,8,phase-2,tier-silver,e08
+221,Subtask,Osquery file_events configuration,Part of [E08-01] FIM policy and collection,High,220,,,phase-2,tier-silver,e08
+222,Subtask,Default policy sets,Part of [E08-01] FIM policy and collection,High,220,,,phase-2,tier-silver,e08
+223,Subtask,Event normalization for file changes,Part of [E08-01] FIM policy and collection,High,220,,,phase-2,tier-silver,e08
+224,Subtask,Noise tuning,Part of [E08-01] FIM policy and collection,High,220,,,phase-2,tier-silver,e08
+225,Story,[E08-02] FIM baseline and change detection,"As a analyst, I want hash baselines and alerts on added, modified and deleted files so that I can see exactly what changed.
+
+Acceptance criteria:
+* Baseline is created on enrollment
+* Alerts show path, old hash, new hash and user/process where available
+* Critical-path changes are high severity
+
+Tier: Silver
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E08-02",High,8,,8,phase-2,tier-silver,e08
+226,Subtask,Baseline storage,Part of [E08-02] FIM baseline and change detection,High,225,,,phase-2,tier-silver,e08
+227,Subtask,Change detection rules,Part of [E08-02] FIM baseline and change detection,High,225,,,phase-2,tier-silver,e08
+228,Subtask,Alert templates,Part of [E08-02] FIM baseline and change detection,High,225,,,phase-2,tier-silver,e08
+229,Subtask,Process attribution (auditd optional),Part of [E08-02] FIM baseline and change detection,High,225,,,phase-2,tier-silver,e08
+230,Story,[E08-03] FIM review workflow,"As a IT admin, I want to approve legitimate changes so that deployments do not generate endless alerts.
+
+Acceptance criteria:
+* Approving a change updates the baseline
+* Bulk approval for deployment windows
+* Approvals are audited
+
+Tier: Silver
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E08-03",Medium,8,,3,phase-2,tier-silver,e08
+231,Subtask,Approval API,Part of [E08-03] FIM review workflow,Medium,230,,,phase-2,tier-silver,e08
+232,Subtask,Bulk approve UI,Part of [E08-03] FIM review workflow,Medium,230,,,phase-2,tier-silver,e08
+233,Subtask,Audit integration,Part of [E08-03] FIM review workflow,Medium,230,,,phase-2,tier-silver,e08
+234,Story,[E08-04] Custom FIM paths,"As a IT admin, I want to add my own monitored paths so that application-specific files are covered.
+
+Acceptance criteria:
+* Add and remove paths per tenant or host group
+* Path count is limited by plan
+* Invalid paths are reported
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E08-04",Low,8,,3,phase-3,tier-gold,e08
+235,Subtask,Path policy model,Part of [E08-04] Custom FIM paths,Low,234,,,phase-3,tier-gold,e08
+236,Subtask,Policy UI,Part of [E08-04] Custom FIM paths,Low,234,,,phase-3,tier-gold,e08
+237,Subtask,Policy delivery to osquery,Part of [E08-04] Custom FIM paths,Low,234,,,phase-3,tier-gold,e08
+238,Story,[E09-01] Software inventory collection,"As a IT admin, I want an up-to-date list of installed packages per host so that I know what is running where.
+
+Acceptance criteria:
+* Osquery collects deb, rpm and language packages daily
+* Inventory changes are stored as history
+* Inventory is searchable per host
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E09-01",High,9,,5,phase-3,tier-gold,e09
+239,Subtask,Osquery inventory pack,Part of [E09-01] Software inventory collection,High,238,,,phase-3,tier-gold,e09
+240,Subtask,Inventory tables and ingestion,Part of [E09-01] Software inventory collection,High,238,,,phase-3,tier-gold,e09
+241,Subtask,Inventory UI,Part of [E09-01] Software inventory collection,High,238,,,phase-3,tier-gold,e09
+242,Story,[E09-02] Vulnerability matching service,"As a IT admin, I want installed software matched against vulnerability data so that I see which hosts are exposed.
+
+Acceptance criteria:
+* OSV and distro advisories (Debian, Ubuntu, Alpine, RHEL-family) are synced on a schedule
+* Matching respects distro backports to limit false positives
+* Findings carry CVSS, EPSS and CISA KEV status for prioritization
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E09-02",High,9,,13,phase-3,tier-gold,e09
+243,Subtask,Advisory sync jobs,Part of [E09-02] Vulnerability matching service,High,242,,,phase-3,tier-gold,e09
+244,Subtask,Package and version matching engine,Part of [E09-02] Vulnerability matching service,High,242,,,phase-3,tier-gold,e09
+245,Subtask,Backport-aware logic per distro,Part of [E09-02] Vulnerability matching service,High,242,,,phase-3,tier-gold,e09
+246,Subtask,"Risk scoring (CVSS, EPSS, KEV)",Part of [E09-02] Vulnerability matching service,High,242,,,phase-3,tier-gold,e09
+247,Subtask,Validation against Trivy on test hosts,Part of [E09-02] Vulnerability matching service,High,242,,,phase-3,tier-gold,e09
+248,Story,[E09-03] Container image scanning,"As a IT admin, I want scanning of container images on my hosts so that containerized workloads are covered.
+
+Acceptance criteria:
+* Trivy scans images found on hosts on a schedule
+* Findings link to the host and image tag
+* Scan runtime stays within agreed CPU and memory limits
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E09-03",Medium,9,,8,phase-3,tier-gold,e09
+249,Subtask,Trivy job in the agent,Part of [E09-03] Container image scanning,Medium,248,,,phase-3,tier-gold,e09
+250,Subtask,Result parsing,Part of [E09-03] Container image scanning,Medium,248,,,phase-3,tier-gold,e09
+251,Subtask,Resource limits,Part of [E09-03] Container image scanning,Medium,248,,,phase-3,tier-gold,e09
+252,Subtask,UI for images and findings,Part of [E09-03] Container image scanning,Medium,248,,,phase-3,tier-gold,e09
+253,Story,[E09-04] External web scanning (Nuclei),"As a business owner, I want scans of my public websites for known issues so that I see what an attacker would see.
+
+Acceptance criteria:
+* Domains must be verified through a DNS TXT record before scanning
+* Only safe, non-intrusive templates run, with rate limits
+* Scan history and diffs are available
+
+Tier: Diamond
+Phase 4: Diamond tier
+Story ID: E09-04",Medium,9,,8,phase-4,tier-diamond,e09
+254,Subtask,Domain verification,Part of [E09-04] External web scanning (Nuclei),Medium,253,,,phase-4,tier-diamond,e09
+255,Subtask,Scanner worker in isolated network,Part of [E09-04] External web scanning (Nuclei),Medium,253,,,phase-4,tier-diamond,e09
+256,Subtask,Template allowlist,Part of [E09-04] External web scanning (Nuclei),Medium,253,,,phase-4,tier-diamond,e09
+257,Subtask,Scan results UI,Part of [E09-04] External web scanning (Nuclei),Medium,253,,,phase-4,tier-diamond,e09
+258,Subtask,Legal terms for scanning,Part of [E09-04] External web scanning (Nuclei),Medium,253,,,phase-4,tier-diamond,e09
+259,Story,[E09-05] Vulnerability dashboard and remediation tracking,"As a IT admin, I want to track vulnerabilities from open to fixed so that I can prove progress.
+
+Acceptance criteria:
+* Views by host, package and CVE
+* Statuses: open, in progress, accepted risk, fixed
+* Fixed status is verified by the next scan
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E09-05",High,9,,8,phase-3,tier-gold,e09
+260,Subtask,Findings API,Part of [E09-05] Vulnerability dashboard and remediation tracking,High,259,,,phase-3,tier-gold,e09
+261,Subtask,Dashboard UI,Part of [E09-05] Vulnerability dashboard and remediation tracking,High,259,,,phase-3,tier-gold,e09
+262,Subtask,Status workflow,Part of [E09-05] Vulnerability dashboard and remediation tracking,High,259,,,phase-3,tier-gold,e09
+263,Subtask,Weekly summary email,Part of [E09-05] Vulnerability dashboard and remediation tracking,High,259,,,phase-3,tier-gold,e09
+264,Story,[E10-01] CIS benchmark scanning,"As a IT admin, I want scheduled configuration checks against CIS-style benchmarks so that I can harden my servers.
+
+Acceptance criteria:
+* Lynis or OpenSCAP runs weekly as a separate process on hosts
+* Results are parsed into pass, fail and not-applicable per control
+* Scan duration and resource use are capped
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E10-01",Medium,10,,8,phase-3,tier-gold,e10
+265,Subtask,Choose and package the scanner profile,Part of [E10-01] CIS benchmark scanning,Medium,264,,,phase-3,tier-gold,e10
+266,Subtask,Result parser,Part of [E10-01] CIS benchmark scanning,Medium,264,,,phase-3,tier-gold,e10
+267,Subtask,Scheduling and limits,Part of [E10-01] CIS benchmark scanning,Medium,264,,,phase-3,tier-gold,e10
+268,Subtask,Control catalog table,Part of [E10-01] CIS benchmark scanning,Medium,264,,,phase-3,tier-gold,e10
+269,Story,[E10-02] Compliance score and remediation guidance,"As a IT admin, I want a score and fix steps per failing control so that I know what to fix first.
+
+Acceptance criteria:
+* Score per host and per tenant with trend
+* Each failing control shows remediation steps
+* Exceptions can be recorded with reason and expiry
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E10-02",Medium,10,,5,phase-3,tier-gold,e10
+270,Subtask,Scoring logic,Part of [E10-02] Compliance score and remediation guidance,Medium,269,,,phase-3,tier-gold,e10
+271,Subtask,Compliance dashboard,Part of [E10-02] Compliance score and remediation guidance,Medium,269,,,phase-3,tier-gold,e10
+272,Subtask,Remediation content,Part of [E10-02] Compliance score and remediation guidance,Medium,269,,,phase-3,tier-gold,e10
+273,Subtask,Exception workflow,Part of [E10-02] Compliance score and remediation guidance,Medium,269,,,phase-3,tier-gold,e10
+274,Story,[E10-03] Framework mapping and PDF reports,"As a business owner, I want reports mapped to common frameworks so that I can show evidence to auditors and partners.
+
+Acceptance criteria:
+* Controls mapped to CIS and selected PCI-DSS items, and to Kenya Data Protection Act technical safeguards as supporting evidence
+* Reports state clearly that they support but do not constitute certification
+* PDF generation is reproducible
+
+Tier: Diamond
+Phase 4: Diamond tier
+Story ID: E10-03",Low,10,,8,phase-4,tier-diamond,e10
+275,Subtask,Mapping tables reviewed by a compliance professional,Part of [E10-03] Framework mapping and PDF reports,Low,274,,,phase-4,tier-diamond,e10
+276,Subtask,Report template,Part of [E10-03] Framework mapping and PDF reports,Low,274,,,phase-4,tier-diamond,e10
+277,Subtask,PDF generation,Part of [E10-03] Framework mapping and PDF reports,Low,274,,,phase-4,tier-diamond,e10
+278,Subtask,Disclaimer text,Part of [E10-03] Framework mapping and PDF reports,Low,274,,,phase-4,tier-diamond,e10
+279,Story,[E11-01] Network sensor package,"As a IT admin, I want a sensor I can run on a mirror port or gateway so that I get network visibility without new hardware.
+
+Acceptance criteria:
+* Docker image and VM image run Zeek and Suricata with a documented resource profile
+* Sensor enrolls with a token and reports health
+* Install guide covers mirror port, TAP and host-gateway setups
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E11-01",High,11,,13,phase-3,tier-gold,e11
+280,Subtask,Container image with Zeek and Suricata,Part of [E11-01] Network sensor package,High,279,,,phase-3,tier-gold,e11
+281,Subtask,Sensor enrollment and heartbeat,Part of [E11-01] Network sensor package,High,279,,,phase-3,tier-gold,e11
+282,Subtask,Rule updates (Emerging Threats Open),Part of [E11-01] Network sensor package,High,279,,,phase-3,tier-gold,e11
+283,Subtask,Performance tuning and profile,Part of [E11-01] Network sensor package,High,279,,,phase-3,tier-gold,e11
+284,Subtask,Deployment guides,Part of [E11-01] Network sensor package,High,279,,,phase-3,tier-gold,e11
+285,Story,[E11-02] Network log ingestion and parsing,"As a detection engineer, I want network logs normalized into the event schema so that network and host data can be correlated.
+
+Acceptance criteria:
+* Suricata eve.json and Zeek conn, dns, http and ssl logs are parsed
+* Network events live in a dedicated table with shared fields
+* Throughput target is 5,000 events/second per sensor
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E11-02",High,11,,5,phase-3,tier-gold,e11
+286,Subtask,Parsers,Part of [E11-02] Network log ingestion and parsing,High,285,,,phase-3,tier-gold,e11
+287,Subtask,Network events table,Part of [E11-02] Network log ingestion and parsing,High,285,,,phase-3,tier-gold,e11
+288,Subtask,Throughput test,Part of [E11-02] Network log ingestion and parsing,High,285,,,phase-3,tier-gold,e11
+289,Story,[E11-03] Network detection rules,"As a analyst, I want alerts for port scans, DNS tunnelling and beaconing so that I catch attacks that never touch the host agent.
+
+Acceptance criteria:
+* Suricata alerts surface as platform alerts with plain-language explanations
+* At least 10 Zeek-based detections (scan, beaconing, DNS anomalies)
+* Noisy signatures can be suppressed
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E11-03",High,11,,8,phase-3,tier-gold,e11
+290,Subtask,Suricata alert mapping,Part of [E11-03] Network detection rules,High,289,,,phase-3,tier-gold,e11
+291,Subtask,Zeek-based rules,Part of [E11-03] Network detection rules,High,289,,,phase-3,tier-gold,e11
+292,Subtask,Suppression workflow,Part of [E11-03] Network detection rules,High,289,,,phase-3,tier-gold,e11
+293,Subtask,Fixtures from pcap replays,Part of [E11-03] Network detection rules,High,289,,,phase-3,tier-gold,e11
+294,Story,[E11-04] Network dashboards and asset discovery,"As a IT admin, I want to see top talkers, DNS activity and new devices so that I understand my network and spot rogue devices.
+
+Acceptance criteria:
+* Dashboards for top talkers, protocols and DNS
+* New device on the network creates an alert
+* Devices can be labelled and trusted
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E11-04",Medium,11,,5,phase-3,tier-gold,e11
+295,Subtask,Network dashboards,Part of [E11-04] Network dashboards and asset discovery,Medium,294,,,phase-3,tier-gold,e11
+296,Subtask,Asset table from passive discovery,Part of [E11-04] Network dashboards and asset discovery,Medium,294,,,phase-3,tier-gold,e11
+297,Subtask,New device alerting,Part of [E11-04] Network dashboards and asset discovery,Medium,294,,,phase-3,tier-gold,e11
+298,Subtask,Device labelling UI,Part of [E11-04] Network dashboards and asset discovery,Medium,294,,,phase-3,tier-gold,e11
+299,Story,[E11-05] Multi-sensor management,"As a business owner, I want several sensors across sites so that branch offices are covered.
+
+Acceptance criteria:
+* Sensors are listed by site with health and throughput
+* Plan limits the sensor count (Gold 1, Diamond 5)
+* Alerts show which sensor saw the traffic
+
+Tier: Diamond
+Phase 4: Diamond tier
+Story ID: E11-05",Low,11,,3,phase-4,tier-diamond,e11
+300,Subtask,Site model,Part of [E11-05] Multi-sensor management,Low,299,,,phase-4,tier-diamond,e11
+301,Subtask,Sensor fleet UI,Part of [E11-05] Multi-sensor management,Low,299,,,phase-4,tier-diamond,e11
+302,Subtask,Entitlement checks,Part of [E11-05] Multi-sensor management,Low,299,,,phase-4,tier-diamond,e11
+303,Story,[E12-01] Response agent and signed task channel,"As a platform operator, I want a hardened agent that executes only signed, allowlisted actions so that response cannot be abused as a backdoor.
+
+Acceptance criteria:
+* Agent polls over TLS, so no inbound ports are opened
+* Tasks are signed (ed25519) with nonce and expiry; unsigned or replayed tasks are rejected
+* Only a fixed action allowlist exists; everything is logged
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E12-01",High,12,,13,phase-3,tier-gold,e12
+304,Subtask,Agent in Go with static build,Part of [E12-01] Response agent and signed task channel,High,303,,,phase-3,tier-gold,e12
+305,Subtask,Task signing service and key storage,Part of [E12-01] Response agent and signed task channel,High,303,,,phase-3,tier-gold,e12
+306,Subtask,Replay and expiry protection,Part of [E12-01] Response agent and signed task channel,High,303,,,phase-3,tier-gold,e12
+307,Subtask,Privilege design and sandboxing,Part of [E12-01] Response agent and signed task channel,High,303,,,phase-3,tier-gold,e12
+308,Subtask,Security review of the channel,Part of [E12-01] Response agent and signed task channel,High,303,,,phase-3,tier-gold,e12
+309,Story,[E12-02] Block IP from an alert,"As a analyst, I want to block an attacker IP with one click so that an active attack is stopped quickly.
+
+Acceptance criteria:
+* Block uses nftables with automatic expiry
+* Allowlisted IPs (customer offices, our platform) can never be blocked
+* Unblock is one click and audited
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E12-02",High,12,,5,phase-3,tier-gold,e12
+310,Subtask,nftables action in the agent,Part of [E12-02] Block IP from an alert,High,309,,,phase-3,tier-gold,e12
+311,Subtask,Allowlist management,Part of [E12-02] Block IP from an alert,High,309,,,phase-3,tier-gold,e12
+312,Subtask,Alert UI action,Part of [E12-02] Block IP from an alert,High,309,,,phase-3,tier-gold,e12
+313,Subtask,Expiry and cleanup,Part of [E12-02] Block IP from an alert,High,309,,,phase-3,tier-gold,e12
+314,Story,[E12-03] CrowdSec integration,"As a IT admin, I want community blocklists and local decisions so that known-bad IPs are blocked before they hit me.
+
+Acceptance criteria:
+* CrowdSec engine and firewall bouncer are installable by the agent
+* Local decisions appear in the platform
+* Community list use is optional per tenant
+
+Tier: Gold
+Phase 3: Gold tier
+Story ID: E12-03",Medium,12,,5,phase-3,tier-gold,e12
+315,Subtask,Installer integration,Part of [E12-03] CrowdSec integration,Medium,314,,,phase-3,tier-gold,e12
+316,Subtask,Decision ingestion,Part of [E12-03] CrowdSec integration,Medium,314,,,phase-3,tier-gold,e12
+317,Subtask,Settings UI,Part of [E12-03] CrowdSec integration,Medium,314,,,phase-3,tier-gold,e12
+318,Story,[E12-04] Host response actions,"As a analyst, I want to kill a process, disable a user or isolate a host so that I can contain an incident remotely.
+
+Acceptance criteria:
+* Kill process, disable user, quarantine file and network-isolate host actions exist
+* Isolation keeps the platform channel open
+* Every action has a documented rollback
+
+Tier: Diamond
+Phase 4: Diamond tier
+Story ID: E12-04",Medium,12,,8,phase-4,tier-diamond,e12
+319,Subtask,Action implementations per OS,Part of [E12-04] Host response actions,Medium,318,,,phase-4,tier-diamond,e12
+320,Subtask,Isolation with management-channel exception,Part of [E12-04] Host response actions,Medium,318,,,phase-4,tier-diamond,e12
+321,Subtask,Rollback implementations,Part of [E12-04] Host response actions,Medium,318,,,phase-4,tier-diamond,e12
+322,Subtask,Cross-distro tests,Part of [E12-04] Host response actions,Medium,318,,,phase-4,tier-diamond,e12
+323,Story,"[E12-05] Approvals, safeguards and response audit","As a business owner, I want control over when actions run automatically so that automation cannot cause an outage.
+
+Acceptance criteria:
+* Modes: manual approval, auto for low risk, auto for all
+* Dry-run shows what would happen
+* Blast-radius limits (for example max hosts per hour) and a global kill switch
+
+Tier: Diamond
+Phase 4: Diamond tier
+Story ID: E12-05",High,12,,8,phase-4,tier-diamond,e12
+324,Subtask,Approval workflow,"Part of [E12-05] Approvals, safeguards and response audit",High,323,,,phase-4,tier-diamond,e12
+325,Subtask,Dry-run engine,"Part of [E12-05] Approvals, safeguards and response audit",High,323,,,phase-4,tier-diamond,e12
+326,Subtask,Rate and blast-radius limits,"Part of [E12-05] Approvals, safeguards and response audit",High,323,,,phase-4,tier-diamond,e12
+327,Subtask,Kill switch,"Part of [E12-05] Approvals, safeguards and response audit",High,323,,,phase-4,tier-diamond,e12
+328,Subtask,Audit trail views,"Part of [E12-05] Approvals, safeguards and response audit",High,323,,,phase-4,tier-diamond,e12
+329,Story,[E12-06] Playbook engine,"As a analyst, I want if-this-then-that playbooks from alerts to actions so that common incidents are handled automatically.
+
+Acceptance criteria:
+* Playbooks have triggers, conditions and actions with templates (for example SSH brute force then block IP)
+* Run history shows each step and result
+* Playbooks can be tested against past alerts
+
+Tier: Diamond
+Phase 4: Diamond tier
+Story ID: E12-06",Medium,12,,13,phase-4,tier-diamond,e12
+330,Subtask,Playbook schema and runner,Part of [E12-06] Playbook engine,Medium,329,,,phase-4,tier-diamond,e12
+331,Subtask,Template library,Part of [E12-06] Playbook engine,Medium,329,,,phase-4,tier-diamond,e12
+332,Subtask,Playbook builder UI,Part of [E12-06] Playbook engine,Medium,329,,,phase-4,tier-diamond,e12
+333,Subtask,Test-against-history mode,Part of [E12-06] Playbook engine,Medium,329,,,phase-4,tier-diamond,e12
+334,Story,[E13-01] Paystack capability spike and billing ADR,"As a platform operator, I want to verify what Paystack supports before designing billing so that I choose the architecture on facts.
+
+Acceptance criteria:
+* Verified in test mode: KES support, plan and subscription APIs, authorization reuse, behaviour on plan change, mobile money limits
+* Decision record chooses between native Paystack subscriptions and own scheduler with saved-card charges
+* Risks and fallbacks are written down
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E13-01",Highest,13,,3,phase-2,tier-core,e13
+335,Subtask,Test-mode experiments,Part of [E13-01] Paystack capability spike and billing ADR,Highest,334,,,phase-2,tier-core,e13
+336,Subtask,Read current Paystack docs and limits,Part of [E13-01] Paystack capability spike and billing ADR,Highest,334,,,phase-2,tier-core,e13
+337,Subtask,Write the ADR,Part of [E13-01] Paystack capability spike and billing ADR,Highest,334,,,phase-2,tier-core,e13
+338,Story,[E13-02] Plans and prices in Paystack,"As a platform operator, I want plans mapped between our database and Paystack so that checkout charges the right amount.
+
+Acceptance criteria:
+* Monthly and annual KES prices exist for Silver, Gold and Diamond
+* Mapping table links plan to Paystack plan code
+* Amounts use the lowest currency subunit and are tested
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E13-02",High,13,,3,phase-2,tier-core,e13
+339,Subtask,Create plans in test mode,Part of [E13-02] Plans and prices in Paystack,High,338,,,phase-2,tier-core,e13
+340,Subtask,Mapping table and sync script,Part of [E13-02] Plans and prices in Paystack,High,338,,,phase-2,tier-core,e13
+341,Subtask,Price change procedure,Part of [E13-02] Plans and prices in Paystack,High,338,,,phase-2,tier-core,e13
+342,Story,[E13-03] Checkout and subscription creation,"As a business owner, I want to pay by card and activate my plan so that I get the features immediately.
+
+Acceptance criteria:
+* Checkout initializes a Paystack transaction and returns to the app
+* The plan changes only after a verified webhook or verification call
+* Card authorization is stored securely as a Paystack token only
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E13-03",Highest,13,,8,phase-2,tier-core,e13
+343,Subtask,Initialize and verify endpoints,Part of [E13-03] Checkout and subscription creation,Highest,342,,,phase-2,tier-core,e13
+344,Subtask,Checkout UI,Part of [E13-03] Checkout and subscription creation,Highest,342,,,phase-2,tier-core,e13
+345,Subtask,Authorization storage,Part of [E13-03] Checkout and subscription creation,Highest,342,,,phase-2,tier-core,e13
+346,Subtask,Test-mode end-to-end tests,Part of [E13-03] Checkout and subscription creation,Highest,342,,,phase-2,tier-core,e13
+347,Story,[E13-04] Webhook handler,"As a platform operator, I want secure, idempotent processing of Paystack webhooks so that billing state is always correct.
+
+Acceptance criteria:
+* Signature (HMAC SHA512) is verified before any processing
+* Events are stored and processed idempotently, with retries
+* Handles charge.success, subscription.create, subscription.disable, subscription.not_renew, invoice.create, invoice.update and invoice.payment_failed
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E13-04",Highest,13,,8,phase-2,tier-core,e13
+348,Subtask,Webhook endpoint and signature check,Part of [E13-04] Webhook handler,Highest,347,,,phase-2,tier-core,e13
+349,Subtask,Event store and idempotency keys,Part of [E13-04] Webhook handler,Highest,347,,,phase-2,tier-core,e13
+350,Subtask,Handlers per event,Part of [E13-04] Webhook handler,Highest,347,,,phase-2,tier-core,e13
+351,Subtask,Replay tool for failed events,Part of [E13-04] Webhook handler,Highest,347,,,phase-2,tier-core,e13
+352,Story,[E13-05] Subscription state machine,"As a platform operator, I want deterministic billing states and transitions so that behaviour is predictable and testable.
+
+Acceptance criteria:
+* States: trialing, active, past_due, downgraded, canceling, canceled
+* Transitions are defined in one place with unit tests for every path
+* Every transition writes a billing event
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E13-05",Highest,13,,8,phase-2,tier-core,e13
+353,Subtask,State diagram and rules,Part of [E13-05] Subscription state machine,Highest,352,,,phase-2,tier-core,e13
+354,Subtask,Implementation,Part of [E13-05] Subscription state machine,Highest,352,,,phase-2,tier-core,e13
+355,Subtask,Transition tests,Part of [E13-05] Subscription state machine,Highest,352,,,phase-2,tier-core,e13
+356,Subtask,Billing event log,Part of [E13-05] Subscription state machine,Highest,352,,,phase-2,tier-core,e13
+357,Story,[E13-06] Upgrade with proration,"As a business owner, I want to upgrade instantly and pay only the difference so that I get the features now at a fair price.
+
+Acceptance criteria:
+* Charge = price difference x remaining days / period days, collected immediately
+* Entitlements change as soon as payment succeeds
+* Failed upgrade payment leaves the old plan unchanged
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E13-06",High,13,,8,phase-2,tier-core,e13
+358,Subtask,Proration calculator with tests,Part of [E13-06] Upgrade with proration,High,357,,,phase-2,tier-core,e13
+359,Subtask,Immediate charge flow,Part of [E13-06] Upgrade with proration,High,357,,,phase-2,tier-core,e13
+360,Subtask,Entitlement switch,Part of [E13-06] Upgrade with proration,High,357,,,phase-2,tier-core,e13
+361,Subtask,Receipts and emails,Part of [E13-06] Upgrade with proration,High,357,,,phase-2,tier-core,e13
+362,Story,[E13-07] Downgrade and cancellation flow,"As a business owner, I want to downgrade without losing data unexpectedly so that I stay in control of my data.
+
+Acceptance criteria:
+* Downgrade is scheduled for period end and shown clearly
+* Before it applies, the customer chooses which hosts to keep if over the new limit
+* Hosts over limit are paused, not deleted; retention shrinks after a 14-day grace; data is read-only for 30 days
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E13-07",High,13,,8,phase-2,tier-core,e13
+363,Subtask,Scheduled plan change model,Part of [E13-07] Downgrade and cancellation flow,High,362,,,phase-2,tier-core,e13
+364,Subtask,Pre-downgrade checklist UI,Part of [E13-07] Downgrade and cancellation flow,High,362,,,phase-2,tier-core,e13
+365,Subtask,Host pause and resume logic,Part of [E13-07] Downgrade and cancellation flow,High,362,,,phase-2,tier-core,e13
+366,Subtask,Grace and purge scheduler,Part of [E13-07] Downgrade and cancellation flow,High,362,,,phase-2,tier-core,e13
+367,Subtask,Customer emails,Part of [E13-07] Downgrade and cancellation flow,High,362,,,phase-2,tier-core,e13
+368,Story,[E13-08] Dunning and failed payments,"As a platform operator, I want automatic retries and reminders on failed payments so that revenue is recovered without manual work.
+
+Acceptance criteria:
+* Reminders on day 0, 3, 5 and 7 after a failure
+* Features stay active during the 7-day past_due window
+* After the window the tenant is downgraded to Free using the downgrade rules
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E13-08",High,13,,5,phase-2,tier-core,e13
+369,Subtask,Retry and reminder schedule,Part of [E13-08] Dunning and failed payments,High,368,,,phase-2,tier-core,e13
+370,Subtask,Email templates,Part of [E13-08] Dunning and failed payments,High,368,,,phase-2,tier-core,e13
+371,Subtask,Past-due banner in UI,Part of [E13-08] Dunning and failed payments,High,368,,,phase-2,tier-core,e13
+372,Subtask,Automatic downgrade job,Part of [E13-08] Dunning and failed payments,High,368,,,phase-2,tier-core,e13
+373,Story,"[E13-09] Invoices, receipts and tax","As a business owner, I want proper invoices for each payment so that I can account for the expense.
+
+Acceptance criteria:
+* PDF invoice per payment with tax breakdown
+* Invoice numbering is sequential and immutable
+* Tax and e-invoicing obligations (VAT, KRA eTIMS) confirmed with an accountant and implemented
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E13-09",High,13,,5,phase-2,tier-core,e13
+374,Subtask,Invoice model and numbering,"Part of [E13-09] Invoices, receipts and tax",High,373,,,phase-2,tier-core,e13
+375,Subtask,PDF generation,"Part of [E13-09] Invoices, receipts and tax",High,373,,,phase-2,tier-core,e13
+376,Subtask,Tax requirements review,"Part of [E13-09] Invoices, receipts and tax",High,373,,,phase-2,tier-core,e13
+377,Subtask,Invoice history in billing portal,"Part of [E13-09] Invoices, receipts and tax",High,373,,,phase-2,tier-core,e13
+378,Story,[E13-10] M-Pesa and non-card payments,"As a business owner, I want to pay with M-Pesa so that I can pay the way I normally do.
+
+Acceptance criteria:
+* Customers can pay each cycle with a mobile money charge or payment link
+* Reminder is sent before renewal; unpaid renewals follow the dunning rules
+* Manual renewal flow is clear in the UI
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E13-10",High,13,,5,phase-2,tier-core,e13
+379,Subtask,Mobile money charge via Paystack,Part of [E13-10] M-Pesa and non-card payments,High,378,,,phase-2,tier-core,e13
+380,Subtask,Renewal reminder scheduler,Part of [E13-10] M-Pesa and non-card payments,High,378,,,phase-2,tier-core,e13
+381,Subtask,Payment link flow,Part of [E13-10] M-Pesa and non-card payments,High,378,,,phase-2,tier-core,e13
+382,Subtask,Reconciliation checks,Part of [E13-10] M-Pesa and non-card payments,High,378,,,phase-2,tier-core,e13
+383,Story,[E13-11] Billing portal,"As a business owner, I want one place to change plan, update payment and see invoices so that I manage billing myself.
+
+Acceptance criteria:
+* Plan comparison with locked-feature preview
+* Change plan, update payment method and cancel
+* Invoice and payment history
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E13-11",High,13,,5,phase-2,tier-core,e13
+384,Subtask,Billing pages,Part of [E13-11] Billing portal,High,383,,,phase-2,tier-core,e13
+385,Subtask,Plan comparison component,Part of [E13-11] Billing portal,High,383,,,phase-2,tier-core,e13
+386,Subtask,Payment method update flow,Part of [E13-11] Billing portal,High,383,,,phase-2,tier-core,e13
+387,Subtask,Invoice list,Part of [E13-11] Billing portal,High,383,,,phase-2,tier-core,e13
+388,Story,"[E13-12] Trials, coupons and annual plans","As a platform operator, I want trials, discounts and annual billing so that I can run launch offers.
+
+Acceptance criteria:
+* 14-day Silver trial without card is possible
+* Coupon codes with limits and expiry
+* Annual plan discount is applied correctly in proration
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E13-12",Low,13,,3,phase-2,tier-core,e13
+389,Subtask,Trial logic,"Part of [E13-12] Trials, coupons and annual plans",Low,388,,,phase-2,tier-core,e13
+390,Subtask,Coupon model,"Part of [E13-12] Trials, coupons and annual plans",Low,388,,,phase-2,tier-core,e13
+391,Subtask,Annual plan handling,"Part of [E13-12] Trials, coupons and annual plans",Low,388,,,phase-2,tier-core,e13
+392,Story,[E14-01] Onboarding wizard,"As a business owner, I want a guided first-host setup so that I see value in my first 10 minutes.
+
+Acceptance criteria:
+* Wizard produces the install command and waits for the first event live
+* Success state shows the first events and the first rules running
+* Errors explain what to check
+
+Tier: Free
+Phase 1: MVP (Free tier)
+Story ID: E14-01",High,14,,5,phase-1,tier-free,e14
+393,Subtask,Wizard UI,Part of [E14-01] Onboarding wizard,High,392,,,phase-1,tier-free,e14
+394,Subtask,Live first-event listener,Part of [E14-01] Onboarding wizard,High,392,,,phase-1,tier-free,e14
+395,Subtask,Troubleshooting content,Part of [E14-01] Onboarding wizard,High,392,,,phase-1,tier-free,e14
+396,Story,[E14-02] Security overview dashboard,"As a business owner, I want a single page showing my security posture so that I understand risk without reading logs.
+
+Acceptance criteria:
+* Alerts by severity and trend, top hosts and event volume
+* Plan-locked widgets show previews with upgrade prompts
+* Loads in under 2 seconds
+
+Tier: Free
+Phase 1: MVP (Free tier)
+Story ID: E14-02",High,14,,5,phase-1,tier-free,e14
+397,Subtask,Dashboard API and aggregates,Part of [E14-02] Security overview dashboard,High,396,,,phase-1,tier-free,e14
+398,Subtask,Charts UI,Part of [E14-02] Security overview dashboard,High,396,,,phase-1,tier-free,e14
+399,Subtask,Locked widget component,Part of [E14-02] Security overview dashboard,High,396,,,phase-1,tier-free,e14
+400,Story,[E14-03] Host inventory and health,"As a IT admin, I want a list of my hosts with status and versions so that I can manage coverage.
+
+Acceptance criteria:
+* Host list shows OS, agent version, last seen and open alerts
+* Host detail page shows its timeline
+* Hosts can be renamed, tagged and removed
+
+Tier: Silver
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E14-03",Medium,14,,5,phase-2,tier-silver,e14
+401,Subtask,Hosts API,Part of [E14-03] Host inventory and health,Medium,400,,,phase-2,tier-silver,e14
+402,Subtask,Host list and detail UI,Part of [E14-03] Host inventory and health,Medium,400,,,phase-2,tier-silver,e14
+403,Subtask,Tags and grouping,Part of [E14-03] Host inventory and health,Medium,400,,,phase-2,tier-silver,e14
+404,Story,[E14-04] Settings and notification preferences,"As a user, I want to manage my profile, tenant settings and notifications so that the product fits how I work.
+
+Acceptance criteria:
+* Profile, tenant and notification settings pages
+* Changes are audited
+* Settings validate input
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E14-04",Medium,14,,3,phase-2,tier-core,e14
+405,Subtask,Settings pages,Part of [E14-04] Settings and notification preferences,Medium,404,,,phase-2,tier-core,e14
+406,Subtask,Preference storage,Part of [E14-04] Settings and notification preferences,Medium,404,,,phase-2,tier-core,e14
+407,Subtask,Validation,Part of [E14-04] Settings and notification preferences,Medium,404,,,phase-2,tier-core,e14
+408,Story,[E14-05] Upgrade prompts and locked-feature experience,"As a business owner, I want to see what higher tiers offer in context so that upgrading feels natural.
+
+Acceptance criteria:
+* Locked features show a short explanation and a link to billing
+* No dark patterns; prompts can be dismissed
+* Prompt impressions and clicks are measured
+
+Tier: Free
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E14-05",Medium,14,,3,phase-2,tier-free,e14
+409,Subtask,Upgrade prompt component,Part of [E14-05] Upgrade prompts and locked-feature experience,Medium,408,,,phase-2,tier-free,e14
+410,Subtask,Analytics events,Part of [E14-05] Upgrade prompts and locked-feature experience,Medium,408,,,phase-2,tier-free,e14
+411,Subtask,Copy review,Part of [E14-05] Upgrade prompts and locked-feature experience,Medium,408,,,phase-2,tier-free,e14
+412,Story,[E14-06] Operator admin console,"As a platform operator, I want an internal console to manage tenants and troubleshoot so that I can support customers efficiently.
+
+Acceptance criteria:
+* Search tenants, view plan, usage and health
+* Impersonation is read-only, time-limited and audited
+* Suspend, extend trial and adjust plan manually
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E14-06",High,14,,8,phase-2,tier-core,e14
+413,Subtask,Admin API with strong auth,Part of [E14-06] Operator admin console,High,412,,,phase-2,tier-core,e14
+414,Subtask,Tenant search and detail UI,Part of [E14-06] Operator admin console,High,412,,,phase-2,tier-core,e14
+415,Subtask,Audited impersonation,Part of [E14-06] Operator admin console,High,412,,,phase-2,tier-core,e14
+416,Subtask,Manual billing adjustments,Part of [E14-06] Operator admin console,High,412,,,phase-2,tier-core,e14
+417,Story,[E15-01] Threat model and secure SDLC,"As a platform operator, I want a documented threat model and automated security checks so that common weaknesses are caught early.
+
+Acceptance criteria:
+* STRIDE model covers agents, ingestion, tenants, response channel and billing
+* Dependency scanning and SAST run on every pull request
+* Security findings block merge above an agreed severity
+
+Tier: Platform (all tiers)
+Phase 0: Foundation and validation
+Story ID: E15-01",High,15,,3,phase-0,tier-core,e15
+418,Subtask,Threat-model workshop and document,Part of [E15-01] Threat model and secure SDLC,High,417,,,phase-0,tier-core,e15
+419,Subtask,Dependabot or equivalent,Part of [E15-01] Threat model and secure SDLC,High,417,,,phase-0,tier-core,e15
+420,Subtask,Semgrep and Trivy in CI,Part of [E15-01] Threat model and secure SDLC,High,417,,,phase-0,tier-core,e15
+421,Subtask,Severity policy,Part of [E15-01] Threat model and secure SDLC,High,417,,,phase-0,tier-core,e15
+422,Story,[E15-02] Kenya Data Protection Act compliance,"As a business owner, I want confidence my data is handled lawfully so that I can use the service without legal risk.
+
+Acceptance criteria:
+* Registration with the Office of the Data Protection Commissioner completed where required
+* Privacy policy, data processing agreement template and breach procedure exist
+* Data residency and cross-border transfer approach decided and documented
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E15-02",High,15,,5,phase-2,tier-core,e15
+423,Subtask,Legal review with a qualified adviser,Part of [E15-02] Kenya Data Protection Act compliance,High,422,,,phase-2,tier-core,e15
+424,Subtask,ODPC registration,Part of [E15-02] Kenya Data Protection Act compliance,High,422,,,phase-2,tier-core,e15
+425,Subtask,Policy documents,Part of [E15-02] Kenya Data Protection Act compliance,High,422,,,phase-2,tier-core,e15
+426,Subtask,Hosting region decision,Part of [E15-02] Kenya Data Protection Act compliance,High,422,,,phase-2,tier-core,e15
+427,Story,[E15-03] Encryption and key management,"As a platform operator, I want encryption in transit and at rest with key rotation so that stolen disks or traffic reveal nothing.
+
+Acceptance criteria:
+* TLS everywhere with modern settings
+* Disk or volume encryption and encrypted backups
+* Secrets and signing keys rotate on a schedule
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E15-03",High,15,,5,phase-2,tier-core,e15
+428,Subtask,TLS configuration,Part of [E15-03] Encryption and key management,High,427,,,phase-2,tier-core,e15
+429,Subtask,At-rest encryption,Part of [E15-03] Encryption and key management,High,427,,,phase-2,tier-core,e15
+430,Subtask,Rotation procedure,Part of [E15-03] Encryption and key management,High,427,,,phase-2,tier-core,e15
+431,Subtask,Key storage design,Part of [E15-03] Encryption and key management,High,427,,,phase-2,tier-core,e15
+432,Story,[E15-04] Rate limiting and abuse protection,"As a platform operator, I want limits on signup, login and ingestion so that abuse does not exhaust resources.
+
+Acceptance criteria:
+* Per-IP and per-tenant rate limits
+* Signup protection against bots
+* Abuse events are visible in the admin console
+
+Tier: Platform (all tiers)
+Phase 1: MVP (Free tier)
+Story ID: E15-04",High,15,,3,phase-1,tier-core,e15
+433,Subtask,Rate-limit layer,Part of [E15-04] Rate limiting and abuse protection,High,432,,,phase-1,tier-core,e15
+434,Subtask,Bot protection,Part of [E15-04] Rate limiting and abuse protection,High,432,,,phase-1,tier-core,e15
+435,Subtask,Abuse dashboard,Part of [E15-04] Rate limiting and abuse protection,High,432,,,phase-1,tier-core,e15
+436,Story,"[E15-05] Terms of service, acceptable use and SLA","As a platform operator, I want clear legal terms so that scanning and response actions carry defined liability.
+
+Acceptance criteria:
+* Terms cover monitoring, scanning authorization and automated response
+* SLA targets and exclusions published per tier
+* Data export and deletion terms included
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E15-05",Medium,15,,3,phase-2,tier-core,e15
+437,Subtask,Draft with legal adviser,"Part of [E15-05] Terms of service, acceptable use and SLA",Medium,436,,,phase-2,tier-core,e15
+438,Subtask,Publish in app and site,"Part of [E15-05] Terms of service, acceptable use and SLA",Medium,436,,,phase-2,tier-core,e15
+439,Subtask,Acceptance tracking,"Part of [E15-05] Terms of service, acceptable use and SLA",Medium,436,,,phase-2,tier-core,e15
+440,Story,[E15-06] Data export and account deletion,"As a business owner, I want to export or delete my data so that I stay in control of my information.
+
+Acceptance criteria:
+* Export produces alerts, cases and raw events for a time range
+* Deletion removes all tenant data within 30 days and confirms it
+* Both actions are audited
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E15-06",Medium,15,,3,phase-2,tier-core,e15
+441,Subtask,Export job,Part of [E15-06] Data export and account deletion,Medium,440,,,phase-2,tier-core,e15
+442,Subtask,Deletion job across Postgres and ClickHouse,Part of [E15-06] Data export and account deletion,Medium,440,,,phase-2,tier-core,e15
+443,Subtask,Confirmation workflow,Part of [E15-06] Data export and account deletion,Medium,440,,,phase-2,tier-core,e15
+444,Story,[E15-07] External penetration test and remediation,"As a platform operator, I want an independent security test before the Gold launch so that serious flaws are fixed before wider exposure.
+
+Acceptance criteria:
+* Scope covers web app, API, agent channel and response channel
+* All high and critical findings are fixed and retested
+* Summary can be shared with customers on request
+
+Tier: Platform (all tiers)
+Phase 3: Gold tier
+Story ID: E15-07",High,15,,8,phase-3,tier-core,e15
+445,Subtask,Select tester and scope,Part of [E15-07] External penetration test and remediation,High,444,,,phase-3,tier-core,e15
+446,Subtask,Fix findings,Part of [E15-07] External penetration test and remediation,High,444,,,phase-3,tier-core,e15
+447,Subtask,Retest and summary,Part of [E15-07] External penetration test and remediation,High,444,,,phase-3,tier-core,e15
+448,Story,[E16-01] Customer discovery interviews,"As a founder, I want conversations with at least 10 target SMEs so that I build what they will pay for.
+
+Acceptance criteria:
+* 10 interviews completed and summarized
+* Top pains, current tools and willingness to pay recorded
+* Findings change the backlog where needed
+
+Tier: Platform (all tiers)
+Phase 0: Foundation and validation
+Story ID: E16-01",Highest,16,,3,phase-0,tier-core,e16
+449,Subtask,Interview script and target list,Part of [E16-01] Customer discovery interviews,Highest,448,,,phase-0,tier-core,e16
+450,Subtask,Run interviews,Part of [E16-01] Customer discovery interviews,Highest,448,,,phase-0,tier-core,e16
+451,Subtask,Synthesis document,Part of [E16-01] Customer discovery interviews,Highest,448,,,phase-0,tier-core,e16
+452,Story,[E16-02] Design-partner pilot,"As a founder, I want 3-5 pilot customers on the MVP so that I get real data and feedback before charging.
+
+Acceptance criteria:
+* Pilots run for 4 weeks with real servers
+* False-positive rate and onboarding time measured
+* Top 10 issues fixed before Phase 2
+
+Tier: Free
+Phase 1: MVP (Free tier)
+Story ID: E16-02",Highest,16,,5,phase-1,tier-free,e16
+453,Subtask,Recruit pilots,Part of [E16-02] Design-partner pilot,Highest,452,,,phase-1,tier-free,e16
+454,Subtask,Support channel,Part of [E16-02] Design-partner pilot,Highest,452,,,phase-1,tier-free,e16
+455,Subtask,Weekly review,Part of [E16-02] Design-partner pilot,Highest,452,,,phase-1,tier-free,e16
+456,Subtask,Pilot report,Part of [E16-02] Design-partner pilot,Highest,452,,,phase-1,tier-free,e16
+457,Story,[E16-03] Landing page and documentation site,"As a prospect, I want to understand the product and how to install it so that I can decide quickly.
+
+Acceptance criteria:
+* Landing page with tier comparison and signup
+* Docs cover install, alerts, billing and FAQ
+* Pages load fast and are indexed
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E16-03",Medium,16,,5,phase-2,tier-core,e16
+458,Subtask,Landing page,Part of [E16-03] Landing page and documentation site,Medium,457,,,phase-2,tier-core,e16
+459,Subtask,Docs site,Part of [E16-03] Landing page and documentation site,Medium,457,,,phase-2,tier-core,e16
+460,Subtask,Install guides per OS,Part of [E16-03] Landing page and documentation site,Medium,457,,,phase-2,tier-core,e16
+461,Story,[E16-04] Pricing validation and tier tuning,"As a founder, I want evidence for tier contents and prices so that plans match what customers value.
+
+Acceptance criteria:
+* At least 10 pricing conversations or experiments
+* Tier matrix and prices revised and recorded
+* Cost per tenant is computed per tier
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E16-04",High,16,,3,phase-2,tier-core,e16
+462,Subtask,Willingness-to-pay survey,Part of [E16-04] Pricing validation and tier tuning,High,461,,,phase-2,tier-core,e16
+463,Subtask,Unit economics sheet,Part of [E16-04] Pricing validation and tier tuning,High,461,,,phase-2,tier-core,e16
+464,Subtask,Tier matrix revision,Part of [E16-04] Pricing validation and tier tuning,High,461,,,phase-2,tier-core,e16
+465,Story,[E16-05] Support workflow and status page,"As a founder, I want a way to receive, track and answer support requests so that customers trust the service.
+
+Acceptance criteria:
+* Support email and tracker with response targets by tier
+* Public status page with incident history
+* Support macros for the top 10 questions
+
+Tier: Platform (all tiers)
+Phase 2: Silver tier and billing (paid launch)
+Story ID: E16-05",Medium,16,,3,phase-2,tier-core,e16
+466,Subtask,Support tooling,Part of [E16-05] Support workflow and status page,Medium,465,,,phase-2,tier-core,e16
+467,Subtask,Status page,Part of [E16-05] Support workflow and status page,Medium,465,,,phase-2,tier-core,e16
+468,Subtask,Macro library,Part of [E16-05] Support workflow and status page,Medium,465,,,phase-2,tier-core,e16
