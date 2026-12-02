@@ -16,11 +16,13 @@
 Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond** = the lowest tier that receives the feature (higher tiers include it).
 
 ## Definition of Ready
+
 - Story has acceptance criteria and a tier tag
 - Dependencies are identified
 - It fits in one week of work, or it is split
 
 ## Definition of Done
+
 - Acceptance criteria demonstrated on staging
 - Unit and integration tests pass in CI
 - Tenant-isolation tests still pass
@@ -30,117 +32,116 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 ## Story index
 
-| ID | Story | Tier | Phase | Points |
-|---|---|---|---|---|
-| E01-01 | Monorepo and one-command dev environment | Platform (all tiers) | 0 | 3 |
-| E01-02 | CI/CD pipeline to VPS | Platform (all tiers) | 0 | 5 |
-| E01-03 | Observability and secrets management | Platform (all tiers) | 0 | 5 |
-| E01-04 | Backups and disaster recovery | Platform (all tiers) | 1 | 3 |
-| E02-01 | Tenant signup and email verification | Free | 1 | 5 |
-| E02-02 | Login, sessions and two-factor authentication | Platform (all tiers) | 1 | 5 |
-| E02-03 | Tenant isolation enforcement | Platform (all tiers) | 1 | 8 |
-| E02-04 | Enrollment tokens and API keys | Platform (all tiers) | 1 | 5 |
-| E02-05 | Role-based access control | Silver | 2 | 5 |
-| E02-06 | Audit log | Silver | 2 | 3 |
-| E03-01 | Plan and feature-flag schema | Platform (all tiers) | 1 | 5 |
-| E03-02 | Entitlement middleware | Platform (all tiers) | 1 | 5 |
-| E03-03 | Host and volume quota enforcement | Platform (all tiers) | 2 | 5 |
-| E03-04 | Usage metering and dashboard | Platform (all tiers) | 2 | 3 |
-| E03-05 | Retention enforcement per tier | Platform (all tiers) | 2 | 3 |
-| E04-01 | Linux log collector installer (Vector) | Free | 1 | 8 |
-| E04-02 | Host heartbeat and offline detection | Free | 1 | 3 |
-| E04-03 | Osquery TLS enrollment | Silver | 2 | 8 |
-| E04-04 | Agent configuration management and updates | Silver | 2 | 5 |
-| E04-05 | Windows agent support | Gold | 3 | 13 |
-| E04-06 | Agent tamper detection | Diamond | 4 | 3 |
-| E05-01 | Ingestion API | Platform (all tiers) | 1 | 8 |
-| E05-02 | Event normalization and parsers | Platform (all tiers) | 1 | 8 |
-| E05-03 | Queue and ClickHouse writer | Platform (all tiers) | 1 | 8 |
-| E05-04 | ClickHouse schema and partitioning | Platform (all tiers) | 1 | 5 |
-| E05-05 | Log search | Silver | 2 | 5 |
-| E06-01 | Sigma to ClickHouse compiler | Platform (all tiers) | 1 | 13 |
-| E06-02 | Scheduled detection runner | Platform (all tiers) | 1 | 8 |
-| E06-03 | Core Linux rule pack | Free | 1 | 8 |
-| E06-04 | Alert deduplication and grouping | Platform (all tiers) | 1 | 5 |
-| E06-05 | Rule management and tuning | Silver | 2 | 8 |
-| E06-06 | Threat-intelligence enrichment | Silver | 2 | 5 |
-| E06-07 | Rule pack QA and release pipeline | Gold | 3 | 5 |
-| E06-08 | Statistical anomaly baselines | Diamond | 4 | 8 |
-| E07-01 | Alert list and detail UI | Free | 1 | 8 |
-| E07-02 | Email notifications | Free | 1 | 3 |
-| E07-03 | Slack, Teams and webhook notifications | Silver | 2 | 5 |
-| E07-04 | Case management | Silver | 2 | 13 |
-| E07-05 | SMS alerts | Gold | 3 | 3 |
-| E07-06 | Incident report export | Gold | 3 | 5 |
-| E07-07 | Escalation and SLA policies | Diamond | 4 | 5 |
-| E08-01 | FIM policy and collection | Silver | 2 | 8 |
-| E08-02 | FIM baseline and change detection | Silver | 2 | 8 |
-| E08-03 | FIM review workflow | Silver | 2 | 3 |
-| E08-04 | Custom FIM paths | Gold | 3 | 3 |
-| E09-01 | Software inventory collection | Gold | 3 | 5 |
-| E09-02 | Vulnerability matching service | Gold | 3 | 13 |
-| E09-03 | Container image scanning | Gold | 3 | 8 |
-| E09-04 | External web scanning (Nuclei) | Diamond | 4 | 8 |
-| E09-05 | Vulnerability dashboard and remediation tracking | Gold | 3 | 8 |
-| E10-01 | CIS benchmark scanning | Gold | 3 | 8 |
-| E10-02 | Compliance score and remediation guidance | Gold | 3 | 5 |
-| E10-03 | Framework mapping and PDF reports | Diamond | 4 | 8 |
-| E11-01 | Network sensor package | Gold | 3 | 13 |
-| E11-02 | Network log ingestion and parsing | Gold | 3 | 5 |
-| E11-03 | Network detection rules | Gold | 3 | 8 |
-| E11-04 | Network dashboards and asset discovery | Gold | 3 | 5 |
-| E11-05 | Multi-sensor management | Diamond | 4 | 3 |
-| E12-01 | Response agent and signed task channel | Gold | 3 | 13 |
-| E12-02 | Block IP from an alert | Gold | 3 | 5 |
-| E12-03 | CrowdSec integration | Gold | 3 | 5 |
-| E12-04 | Host response actions | Diamond | 4 | 8 |
-| E12-05 | Approvals, safeguards and response audit | Diamond | 4 | 8 |
-| E12-06 | Playbook engine | Diamond | 4 | 13 |
-| E13-01 | Paystack capability spike and billing ADR | Platform (all tiers) | 2 | 3 |
-| E13-02 | Plans and prices in Paystack | Platform (all tiers) | 2 | 3 |
-| E13-03 | Checkout and subscription creation | Platform (all tiers) | 2 | 8 |
-| E13-04 | Webhook handler | Platform (all tiers) | 2 | 8 |
-| E13-05 | Subscription state machine | Platform (all tiers) | 2 | 8 |
-| E13-06 | Upgrade with proration | Platform (all tiers) | 2 | 8 |
-| E13-07 | Downgrade and cancellation flow | Platform (all tiers) | 2 | 8 |
-| E13-08 | Dunning and failed payments | Platform (all tiers) | 2 | 5 |
-| E13-09 | Invoices, receipts and tax | Platform (all tiers) | 2 | 5 |
-| E13-10 | M-Pesa and non-card payments | Platform (all tiers) | 2 | 5 |
-| E13-11 | Billing portal | Platform (all tiers) | 2 | 5 |
-| E13-12 | Trials, coupons and annual plans | Platform (all tiers) | 2 | 3 |
-| E14-01 | Onboarding wizard | Free | 1 | 5 |
-| E14-02 | Security overview dashboard | Free | 1 | 5 |
-| E14-03 | Host inventory and health | Silver | 2 | 5 |
-| E14-04 | Settings and notification preferences | Platform (all tiers) | 2 | 3 |
-| E14-05 | Upgrade prompts and locked-feature experience | Free | 2 | 3 |
-| E14-06 | Operator admin console | Platform (all tiers) | 2 | 8 |
-| E15-01 | Threat model and secure SDLC | Platform (all tiers) | 0 | 3 |
-| E15-02 | Kenya Data Protection Act compliance | Platform (all tiers) | 2 | 5 |
-| E15-03 | Encryption and key management | Platform (all tiers) | 2 | 5 |
-| E15-04 | Rate limiting and abuse protection | Platform (all tiers) | 1 | 3 |
-| E15-05 | Terms of service, acceptable use and SLA | Platform (all tiers) | 2 | 3 |
-| E15-06 | Data export and account deletion | Platform (all tiers) | 2 | 3 |
-| E15-07 | External penetration test and remediation | Platform (all tiers) | 3 | 8 |
-| E16-01 | Customer discovery interviews | Platform (all tiers) | 0 | 3 |
-| E16-02 | Design-partner pilot | Free | 1 | 5 |
-| E16-03 | Landing page and documentation site | Platform (all tiers) | 2 | 5 |
-| E16-04 | Pricing validation and tier tuning | Platform (all tiers) | 2 | 3 |
-| E16-05 | Support workflow and status page | Platform (all tiers) | 2 | 3 |
-
+| ID     | Story                                            | Tier                 | Phase | Points |
+| ------ | ------------------------------------------------ | -------------------- | ----- | ------ |
+| E01-01 | Monorepo and one-command dev environment         | Platform (all tiers) | 0     | 3      |
+| E01-02 | CI/CD pipeline to VPS                            | Platform (all tiers) | 0     | 5      |
+| E01-03 | Observability and secrets management             | Platform (all tiers) | 0     | 5      |
+| E01-04 | Backups and disaster recovery                    | Platform (all tiers) | 1     | 3      |
+| E02-01 | Tenant signup and email verification             | Free                 | 1     | 5      |
+| E02-02 | Login, sessions and two-factor authentication    | Platform (all tiers) | 1     | 5      |
+| E02-03 | Tenant isolation enforcement                     | Platform (all tiers) | 1     | 8      |
+| E02-04 | Enrollment tokens and API keys                   | Platform (all tiers) | 1     | 5      |
+| E02-05 | Role-based access control                        | Silver               | 2     | 5      |
+| E02-06 | Audit log                                        | Silver               | 2     | 3      |
+| E03-01 | Plan and feature-flag schema                     | Platform (all tiers) | 1     | 5      |
+| E03-02 | Entitlement middleware                           | Platform (all tiers) | 1     | 5      |
+| E03-03 | Host and volume quota enforcement                | Platform (all tiers) | 2     | 5      |
+| E03-04 | Usage metering and dashboard                     | Platform (all tiers) | 2     | 3      |
+| E03-05 | Retention enforcement per tier                   | Platform (all tiers) | 2     | 3      |
+| E04-01 | Linux log collector installer (Vector)           | Free                 | 1     | 8      |
+| E04-02 | Host heartbeat and offline detection             | Free                 | 1     | 3      |
+| E04-03 | Osquery TLS enrollment                           | Silver               | 2     | 8      |
+| E04-04 | Agent configuration management and updates       | Silver               | 2     | 5      |
+| E04-05 | Windows agent support                            | Gold                 | 3     | 13     |
+| E04-06 | Agent tamper detection                           | Diamond              | 4     | 3      |
+| E05-01 | Ingestion API                                    | Platform (all tiers) | 1     | 8      |
+| E05-02 | Event normalization and parsers                  | Platform (all tiers) | 1     | 8      |
+| E05-03 | Queue and ClickHouse writer                      | Platform (all tiers) | 1     | 8      |
+| E05-04 | ClickHouse schema and partitioning               | Platform (all tiers) | 1     | 5      |
+| E05-05 | Log search                                       | Silver               | 2     | 5      |
+| E06-01 | Sigma to ClickHouse compiler                     | Platform (all tiers) | 1     | 13     |
+| E06-02 | Scheduled detection runner                       | Platform (all tiers) | 1     | 8      |
+| E06-03 | Core Linux rule pack                             | Free                 | 1     | 8      |
+| E06-04 | Alert deduplication and grouping                 | Platform (all tiers) | 1     | 5      |
+| E06-05 | Rule management and tuning                       | Silver               | 2     | 8      |
+| E06-06 | Threat-intelligence enrichment                   | Silver               | 2     | 5      |
+| E06-07 | Rule pack QA and release pipeline                | Gold                 | 3     | 5      |
+| E06-08 | Statistical anomaly baselines                    | Diamond              | 4     | 8      |
+| E07-01 | Alert list and detail UI                         | Free                 | 1     | 8      |
+| E07-02 | Email notifications                              | Free                 | 1     | 3      |
+| E07-03 | Slack, Teams and webhook notifications           | Silver               | 2     | 5      |
+| E07-04 | Case management                                  | Silver               | 2     | 13     |
+| E07-05 | SMS alerts                                       | Gold                 | 3     | 3      |
+| E07-06 | Incident report export                           | Gold                 | 3     | 5      |
+| E07-07 | Escalation and SLA policies                      | Diamond              | 4     | 5      |
+| E08-01 | FIM policy and collection                        | Silver               | 2     | 8      |
+| E08-02 | FIM baseline and change detection                | Silver               | 2     | 8      |
+| E08-03 | FIM review workflow                              | Silver               | 2     | 3      |
+| E08-04 | Custom FIM paths                                 | Gold                 | 3     | 3      |
+| E09-01 | Software inventory collection                    | Gold                 | 3     | 5      |
+| E09-02 | Vulnerability matching service                   | Gold                 | 3     | 13     |
+| E09-03 | Container image scanning                         | Gold                 | 3     | 8      |
+| E09-04 | External web scanning (Nuclei)                   | Diamond              | 4     | 8      |
+| E09-05 | Vulnerability dashboard and remediation tracking | Gold                 | 3     | 8      |
+| E10-01 | CIS benchmark scanning                           | Gold                 | 3     | 8      |
+| E10-02 | Compliance score and remediation guidance        | Gold                 | 3     | 5      |
+| E10-03 | Framework mapping and PDF reports                | Diamond              | 4     | 8      |
+| E11-01 | Network sensor package                           | Gold                 | 3     | 13     |
+| E11-02 | Network log ingestion and parsing                | Gold                 | 3     | 5      |
+| E11-03 | Network detection rules                          | Gold                 | 3     | 8      |
+| E11-04 | Network dashboards and asset discovery           | Gold                 | 3     | 5      |
+| E11-05 | Multi-sensor management                          | Diamond              | 4     | 3      |
+| E12-01 | Response agent and signed task channel           | Gold                 | 3     | 13     |
+| E12-02 | Block IP from an alert                           | Gold                 | 3     | 5      |
+| E12-03 | CrowdSec integration                             | Gold                 | 3     | 5      |
+| E12-04 | Host response actions                            | Diamond              | 4     | 8      |
+| E12-05 | Approvals, safeguards and response audit         | Diamond              | 4     | 8      |
+| E12-06 | Playbook engine                                  | Diamond              | 4     | 13     |
+| E13-01 | Paystack capability spike and billing ADR        | Platform (all tiers) | 2     | 3      |
+| E13-02 | Plans and prices in Paystack                     | Platform (all tiers) | 2     | 3      |
+| E13-03 | Checkout and subscription creation               | Platform (all tiers) | 2     | 8      |
+| E13-04 | Webhook handler                                  | Platform (all tiers) | 2     | 8      |
+| E13-05 | Subscription state machine                       | Platform (all tiers) | 2     | 8      |
+| E13-06 | Upgrade with proration                           | Platform (all tiers) | 2     | 8      |
+| E13-07 | Downgrade and cancellation flow                  | Platform (all tiers) | 2     | 8      |
+| E13-08 | Dunning and failed payments                      | Platform (all tiers) | 2     | 5      |
+| E13-09 | Invoices, receipts and tax                       | Platform (all tiers) | 2     | 5      |
+| E13-10 | M-Pesa and non-card payments                     | Platform (all tiers) | 2     | 5      |
+| E13-11 | Billing portal                                   | Platform (all tiers) | 2     | 5      |
+| E13-12 | Trials, coupons and annual plans                 | Platform (all tiers) | 2     | 3      |
+| E14-01 | Onboarding wizard                                | Free                 | 1     | 5      |
+| E14-02 | Security overview dashboard                      | Free                 | 1     | 5      |
+| E14-03 | Host inventory and health                        | Silver               | 2     | 5      |
+| E14-04 | Settings and notification preferences            | Platform (all tiers) | 2     | 3      |
+| E14-05 | Upgrade prompts and locked-feature experience    | Free                 | 2     | 3      |
+| E14-06 | Operator admin console                           | Platform (all tiers) | 2     | 8      |
+| E15-01 | Threat model and secure SDLC                     | Platform (all tiers) | 0     | 3      |
+| E15-02 | Kenya Data Protection Act compliance             | Platform (all tiers) | 2     | 5      |
+| E15-03 | Encryption and key management                    | Platform (all tiers) | 2     | 5      |
+| E15-04 | Rate limiting and abuse protection               | Platform (all tiers) | 1     | 3      |
+| E15-05 | Terms of service, acceptable use and SLA         | Platform (all tiers) | 2     | 3      |
+| E15-06 | Data export and account deletion                 | Platform (all tiers) | 2     | 3      |
+| E15-07 | External penetration test and remediation        | Platform (all tiers) | 3     | 8      |
+| E16-01 | Customer discovery interviews                    | Platform (all tiers) | 0     | 3      |
+| E16-02 | Design-partner pilot                             | Free                 | 1     | 5      |
+| E16-03 | Landing page and documentation site              | Platform (all tiers) | 2     | 5      |
+| E16-04 | Pricing validation and tier tuning               | Platform (all tiers) | 2     | 3      |
+| E16-05 | Support workflow and status page                 | Platform (all tiers) | 2     | 3      |
 
 ---
 
 ## E01: Platform foundation and DevOps
 
-*Repeatable builds, deploys, observability and backups so a solo founder can run the platform reliably.* (4 stories, 16 points)
+_Repeatable builds, deploys, observability and backups so a solo founder can run the platform reliably._ (4 stories, 16 points)
 
 ### E01-01 Monorepo and one-command dev environment
 
 **As a** developer, **I want** a monorepo with a docker-compose dev stack **so that** I can run and test the whole platform locally with one command.
 
-- Tier: Platform (all tiers)  
-- Phase 0: Foundation and validation  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 0: Foundation and validation
+- Priority: High
 - Points: 3
 
 **Acceptance criteria**
@@ -160,9 +161,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** developer, **I want** GitHub Actions to test, build and deploy via Docker **so that** releases are repeatable and low-risk.
 
-- Tier: Platform (all tiers)  
-- Phase 0: Foundation and validation  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 0: Foundation and validation
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -183,9 +184,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** metrics, uptime alerts and managed secrets **so that** I know when something breaks and no secret lives in the repo.
 
-- Tier: Platform (all tiers)  
-- Phase 0: Foundation and validation  
-- Priority: Medium  
+- Tier: Platform (all tiers)
+- Phase 0: Foundation and validation
+- Priority: Medium
 - Points: 5
 
 **Acceptance criteria**
@@ -206,9 +207,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** automated offsite backups with tested restores **so that** a disk failure or bad migration cannot destroy customer data.
 
-- Tier: Platform (all tiers)  
-- Phase 1: MVP (Free tier)  
-- Priority: Medium  
+- Tier: Platform (all tiers)
+- Phase 1: MVP (Free tier)
+- Priority: Medium
 - Points: 3
 
 **Acceptance criteria**
@@ -224,20 +225,19 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 - [ ] Restore runbook and quarterly drill
 - [ ] Failure alerting
 
-
 ---
 
 ## E02: Multi-tenancy, authentication and access control
 
-*Safe tenant onboarding and strict isolation of every customer's data.* (6 stories, 31 points)
+_Safe tenant onboarding and strict isolation of every customer's data._ (6 stories, 31 points)
 
 ### E02-01 Tenant signup and email verification
 
 **As a** business owner, **I want** to sign up and verify my email **so that** I can start monitoring my servers on the Free plan.
 
-- Tier: Free  
-- Phase 1: MVP (Free tier)  
-- Priority: Highest  
+- Tier: Free
+- Phase 1: MVP (Free tier)
+- Priority: Highest
 - Points: 5
 
 **Acceptance criteria**
@@ -257,9 +257,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** user, **I want** secure login with optional 2FA **so that** my account and the data behind it are protected.
 
-- Tier: Platform (all tiers)  
-- Phase 1: MVP (Free tier)  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 1: MVP (Free tier)
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -279,9 +279,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** a guarantee that no other customer can see my data **so that** I can trust the platform with my logs.
 
-- Tier: Platform (all tiers)  
-- Phase 1: MVP (Free tier)  
-- Priority: Highest  
+- Tier: Platform (all tiers)
+- Phase 1: MVP (Free tier)
+- Priority: Highest
 - Points: 8
 
 **Acceptance criteria**
@@ -301,9 +301,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** IT admin, **I want** revocable tokens to enroll hosts and call the API **so that** I control which machines send data.
 
-- Tier: Platform (all tiers)  
-- Phase 1: MVP (Free tier)  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 1: MVP (Free tier)
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -323,9 +323,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** owner, admin, analyst and viewer roles **so that** staff only do what their job needs.
 
-- Tier: Silver  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Medium  
+- Tier: Silver
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Medium
 - Points: 5
 
 **Acceptance criteria**
@@ -345,9 +345,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** an immutable log of administrative actions **so that** I can see who changed what and when.
 
-- Tier: Silver  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Medium  
+- Tier: Silver
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Medium
 - Points: 3
 
 **Acceptance criteria**
@@ -362,20 +362,19 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 - [ ] Write-path helper used by all modules
 - [ ] Audit log UI and export
 
-
 ---
 
 ## E03: Plans, entitlements and quotas
 
-*One codebase, four tiers: every feature and limit is controlled by data, not code branches.* (5 stories, 21 points)
+_One codebase, four tiers: every feature and limit is controlled by data, not code branches._ (5 stories, 21 points)
 
 ### E03-01 Plan and feature-flag schema
 
 **As a** platform operator, **I want** plans, features and quotas stored as data **so that** I can change tier contents without a deploy.
 
-- Tier: Platform (all tiers)  
-- Phase 1: MVP (Free tier)  
-- Priority: Highest  
+- Tier: Platform (all tiers)
+- Phase 1: MVP (Free tier)
+- Priority: Highest
 - Points: 5
 
 **Acceptance criteria**
@@ -395,9 +394,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** limits enforced at ingestion, detection, response and UI **so that** locked features are really locked.
 
-- Tier: Platform (all tiers)  
-- Phase 1: MVP (Free tier)  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 1: MVP (Free tier)
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -418,9 +417,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** graceful handling of hosts and events over the plan limit **so that** cost stays bounded without surprising customers.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -440,9 +439,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** IT admin, **I want** to see hosts, events and storage against my plan **so that** I know when to upgrade.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Medium  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Medium
 - Points: 3
 
 **Acceptance criteria**
@@ -461,9 +460,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** event TTL driven by the tenant's plan **so that** storage cost matches what customers pay.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Medium  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Medium
 - Points: 3
 
 **Acceptance criteria**
@@ -478,20 +477,19 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 - [ ] Grace-period scheduler
 - [ ] Purge audit log
 
-
 ---
 
 ## E04: Collection agents
 
-*Lightweight, secure collection on customer machines with simple installation.* (6 stories, 40 points)
+_Lightweight, secure collection on customer machines with simple installation._ (6 stories, 40 points)
 
 ### E04-01 Linux log collector installer (Vector)
 
 **As a** IT admin, **I want** a one-line install that starts shipping logs **so that** I can onboard a server in under 5 minutes.
 
-- Tier: Free  
-- Phase 1: MVP (Free tier)  
-- Priority: Highest  
+- Tier: Free
+- Phase 1: MVP (Free tier)
+- Priority: Highest
 - Points: 8
 
 **Acceptance criteria**
@@ -512,9 +510,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** IT admin, **I want** to know when a monitored host stops reporting **so that** a silent host is not mistaken for a healthy one.
 
-- Tier: Free  
-- Phase 1: MVP (Free tier)  
-- Priority: High  
+- Tier: Free
+- Phase 1: MVP (Free tier)
+- Priority: High
 - Points: 3
 
 **Acceptance criteria**
@@ -533,9 +531,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** IT admin, **I want** osquery agents enrolling against the platform **so that** I get inventory, FIM and on-demand queries.
 
-- Tier: Silver  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Silver
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 8
 
 **Acceptance criteria**
@@ -556,9 +554,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** versioned configs and a safe update channel **so that** I can fix or improve agents without visiting customers.
 
-- Tier: Silver  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Medium  
+- Tier: Silver
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Medium
 - Points: 5
 
 **Acceptance criteria**
@@ -578,9 +576,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** IT admin, **I want** to monitor Windows servers and workstations **so that** my whole estate is covered.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: Medium  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: Medium
 - Points: 13
 
 **Acceptance criteria**
@@ -601,9 +599,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** an alert if monitoring is disabled or altered **so that** an attacker cannot quietly blind me.
 
-- Tier: Diamond  
-- Phase 4: Diamond tier  
-- Priority: Low  
+- Tier: Diamond
+- Phase 4: Diamond tier
+- Priority: Low
 - Points: 3
 
 **Acceptance criteria**
@@ -618,20 +616,19 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 - [ ] Service state reporting
 - [ ] Tamper rules
 
-
 ---
 
 ## E05: Ingestion pipeline
 
-*Reliable, fast path from agents to queryable storage.* (5 stories, 34 points)
+_Reliable, fast path from agents to queryable storage._ (5 stories, 34 points)
 
 ### E05-01 Ingestion API
 
 **As a** agent, **I want** a batch endpoint that accepts compressed events **so that** data arrives efficiently and securely.
 
-- Tier: Platform (all tiers)  
-- Phase 1: MVP (Free tier)  
-- Priority: Highest  
+- Tier: Platform (all tiers)
+- Phase 1: MVP (Free tier)
+- Priority: Highest
 - Points: 8
 
 **Acceptance criteria**
@@ -651,9 +648,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** detection engineer, **I want** a common event schema and parsers for core log types **so that** rules are written once against stable fields.
 
-- Tier: Platform (all tiers)  
-- Phase 1: MVP (Free tier)  
-- Priority: Highest  
+- Tier: Platform (all tiers)
+- Phase 1: MVP (Free tier)
+- Priority: Highest
 - Points: 8
 
 **Acceptance criteria**
@@ -673,9 +670,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** a buffered, batched writer into ClickHouse **so that** short outages do not lose events.
 
-- Tier: Platform (all tiers)  
-- Phase 1: MVP (Free tier)  
-- Priority: Highest  
+- Tier: Platform (all tiers)
+- Phase 1: MVP (Free tier)
+- Priority: Highest
 - Points: 8
 
 **Acceptance criteria**
@@ -696,9 +693,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** an events schema optimized for tenant-scoped time queries **so that** searches and detection queries stay fast and cheap.
 
-- Tier: Platform (all tiers)  
-- Phase 1: MVP (Free tier)  
-- Priority: Highest  
+- Tier: Platform (all tiers)
+- Phase 1: MVP (Free tier)
+- Priority: Highest
 - Points: 5
 
 **Acceptance criteria**
@@ -718,9 +715,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** analyst, **I want** to search raw logs by time, host and field **so that** I can investigate an alert.
 
-- Tier: Silver  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Silver
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -736,20 +733,19 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 - [ ] Saved searches
 - [ ] CSV export
 
-
 ---
 
 ## E06: Detection engine
 
-*Turn logs into trustworthy alerts using Sigma rules compiled to ClickHouse.* (8 stories, 60 points)
+_Turn logs into trustworthy alerts using Sigma rules compiled to ClickHouse._ (8 stories, 60 points)
 
 ### E06-01 Sigma to ClickHouse compiler
 
 **As a** detection engineer, **I want** Sigma rules compiled into ClickHouse SQL **so that** I can use the large public rule library.
 
-- Tier: Platform (all tiers)  
-- Phase 1: MVP (Free tier)  
-- Priority: Highest  
+- Tier: Platform (all tiers)
+- Phase 1: MVP (Free tier)
+- Priority: Highest
 - Points: 13
 
 **Acceptance criteria**
@@ -770,9 +766,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** a worker that runs rules per tenant on a schedule **so that** alerts are produced without duplicates or gaps.
 
-- Tier: Platform (all tiers)  
-- Phase 1: MVP (Free tier)  
-- Priority: Highest  
+- Tier: Platform (all tiers)
+- Phase 1: MVP (Free tier)
+- Priority: Highest
 - Points: 8
 
 **Acceptance criteria**
@@ -792,9 +788,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** ready-made detections for common Linux attacks **so that** I get value without writing rules.
 
-- Tier: Free  
-- Phase 1: MVP (Free tier)  
-- Priority: Highest  
+- Tier: Free
+- Phase 1: MVP (Free tier)
+- Priority: Highest
 - Points: 8
 
 **Acceptance criteria**
@@ -814,9 +810,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** analyst, **I want** repeated hits grouped into one alert **so that** I am not flooded by noise.
 
-- Tier: Platform (all tiers)  
-- Phase 1: MVP (Free tier)  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 1: MVP (Free tier)
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -835,9 +831,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** analyst, **I want** to enable, disable, tune and suppress rules **so that** false positives can be fixed without support.
 
-- Tier: Silver  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Silver
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 8
 
 **Acceptance criteria**
@@ -857,9 +853,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** analyst, **I want** alerts enriched with IP reputation and geolocation **so that** I can judge severity quickly.
 
-- Tier: Silver  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Medium  
+- Tier: Silver
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Medium
 - Points: 5
 
 **Acceptance criteria**
@@ -879,9 +875,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** detection engineer, **I want** CI that validates and publishes rule packs **so that** bad rules never reach customers.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: Medium  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: Medium
 - Points: 5
 
 **Acceptance criteria**
@@ -900,9 +896,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** alerts for unusual behaviour such as odd login times **so that** I catch attacks that have no signature.
 
-- Tier: Diamond  
-- Phase 4: Diamond tier  
-- Priority: Low  
+- Tier: Diamond
+- Phase 4: Diamond tier
+- Priority: Low
 - Points: 8
 
 **Acceptance criteria**
@@ -917,20 +913,19 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 - [ ] Anomaly rule type
 - [ ] Explainability in alert detail
 
-
 ---
 
 ## E07: Alerts and incident management
 
-*Help customers understand and act on alerts: triage, cases, notifications and reporting.* (7 stories, 42 points)
+_Help customers understand and act on alerts: triage, cases, notifications and reporting._ (7 stories, 42 points)
 
 ### E07-01 Alert list and detail UI
 
 **As a** analyst, **I want** to filter alerts and open full details **so that** I can triage quickly.
 
-- Tier: Free  
-- Phase 1: MVP (Free tier)  
-- Priority: Highest  
+- Tier: Free
+- Phase 1: MVP (Free tier)
+- Priority: Highest
 - Points: 8
 
 **Acceptance criteria**
@@ -951,9 +946,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** emails for important alerts **so that** I find out even when I am not logged in.
 
-- Tier: Free  
-- Phase 1: MVP (Free tier)  
-- Priority: Highest  
+- Tier: Free
+- Phase 1: MVP (Free tier)
+- Priority: Highest
 - Points: 3
 
 **Acceptance criteria**
@@ -973,9 +968,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** IT admin, **I want** alerts in the tools my team uses **so that** response is faster.
 
-- Tier: Silver  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Silver
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -994,9 +989,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** analyst, **I want** to group alerts into cases and track an investigation **so that** incidents are handled as a process.
 
-- Tier: Silver  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Silver
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 13
 
 **Acceptance criteria**
@@ -1017,9 +1012,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** SMS for critical alerts **so that** I am reachable when email is not enough.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: Medium  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: Medium
 - Points: 3
 
 **Acceptance criteria**
@@ -1038,9 +1033,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** a PDF incident report **so that** I can share findings with management or auditors.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: Medium  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: Medium
 - Points: 5
 
 **Acceptance criteria**
@@ -1059,9 +1054,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** unacknowledged critical alerts to escalate **so that** nothing critical is ignored overnight.
 
-- Tier: Diamond  
-- Phase 4: Diamond tier  
-- Priority: Low  
+- Tier: Diamond
+- Phase 4: Diamond tier
+- Priority: Low
 - Points: 5
 
 **Acceptance criteria**
@@ -1076,20 +1071,19 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 - [ ] Timer worker
 - [ ] SLA reports
 
-
 ---
 
 ## E08: File integrity monitoring (FIM)
 
-*Detect unexpected changes to critical files.* (4 stories, 22 points)
+_Detect unexpected changes to critical files._ (4 stories, 22 points)
 
 ### E08-01 FIM policy and collection
 
 **As a** IT admin, **I want** default critical paths monitored automatically **so that** tampering is detected without configuration.
 
-- Tier: Silver  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Silver
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 8
 
 **Acceptance criteria**
@@ -1109,9 +1103,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** analyst, **I want** hash baselines and alerts on added, modified and deleted files **so that** I can see exactly what changed.
 
-- Tier: Silver  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Silver
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 8
 
 **Acceptance criteria**
@@ -1131,9 +1125,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** IT admin, **I want** to approve legitimate changes **so that** deployments do not generate endless alerts.
 
-- Tier: Silver  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Medium  
+- Tier: Silver
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Medium
 - Points: 3
 
 **Acceptance criteria**
@@ -1152,9 +1146,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** IT admin, **I want** to add my own monitored paths **so that** application-specific files are covered.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: Low  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: Low
 - Points: 3
 
 **Acceptance criteria**
@@ -1169,20 +1163,19 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 - [ ] Policy UI
 - [ ] Policy delivery to osquery
 
-
 ---
 
 ## E09: Vulnerability management
 
-*Find known vulnerabilities in hosts, containers and exposed web assets, and track remediation.* (5 stories, 42 points)
+_Find known vulnerabilities in hosts, containers and exposed web assets, and track remediation._ (5 stories, 42 points)
 
 ### E09-01 Software inventory collection
 
 **As a** IT admin, **I want** an up-to-date list of installed packages per host **so that** I know what is running where.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: High  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -1201,9 +1194,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** IT admin, **I want** installed software matched against vulnerability data **so that** I see which hosts are exposed.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: High  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: High
 - Points: 13
 
 **Acceptance criteria**
@@ -1224,9 +1217,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** IT admin, **I want** scanning of container images on my hosts **so that** containerized workloads are covered.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: Medium  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: Medium
 - Points: 8
 
 **Acceptance criteria**
@@ -1246,9 +1239,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** scans of my public websites for known issues **so that** I see what an attacker would see.
 
-- Tier: Diamond  
-- Phase 4: Diamond tier  
-- Priority: Medium  
+- Tier: Diamond
+- Phase 4: Diamond tier
+- Priority: Medium
 - Points: 8
 
 **Acceptance criteria**
@@ -1269,9 +1262,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** IT admin, **I want** to track vulnerabilities from open to fixed **so that** I can prove progress.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: High  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: High
 - Points: 8
 
 **Acceptance criteria**
@@ -1287,20 +1280,19 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 - [ ] Status workflow
 - [ ] Weekly summary email
 
-
 ---
 
 ## E10: Compliance checks
 
-*Configuration hardening checks and reports that SMEs can act on.* (3 stories, 21 points)
+_Configuration hardening checks and reports that SMEs can act on._ (3 stories, 21 points)
 
 ### E10-01 CIS benchmark scanning
 
 **As a** IT admin, **I want** scheduled configuration checks against CIS-style benchmarks **so that** I can harden my servers.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: Medium  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: Medium
 - Points: 8
 
 **Acceptance criteria**
@@ -1320,9 +1312,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** IT admin, **I want** a score and fix steps per failing control **so that** I know what to fix first.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: Medium  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: Medium
 - Points: 5
 
 **Acceptance criteria**
@@ -1342,9 +1334,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** reports mapped to common frameworks **so that** I can show evidence to auditors and partners.
 
-- Tier: Diamond  
-- Phase 4: Diamond tier  
-- Priority: Low  
+- Tier: Diamond
+- Phase 4: Diamond tier
+- Priority: Low
 - Points: 8
 
 **Acceptance criteria**
@@ -1360,20 +1352,19 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 - [ ] PDF generation
 - [ ] Disclaimer text
 
-
 ---
 
 ## E11: Network visibility
 
-*Add network-level detection through a lightweight sensor.* (5 stories, 34 points)
+_Add network-level detection through a lightweight sensor._ (5 stories, 34 points)
 
 ### E11-01 Network sensor package
 
 **As a** IT admin, **I want** a sensor I can run on a mirror port or gateway **so that** I get network visibility without new hardware.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: High  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: High
 - Points: 13
 
 **Acceptance criteria**
@@ -1394,9 +1385,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** detection engineer, **I want** network logs normalized into the event schema **so that** network and host data can be correlated.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: High  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -1415,9 +1406,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** analyst, **I want** alerts for port scans, DNS tunnelling and beaconing **so that** I catch attacks that never touch the host agent.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: High  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: High
 - Points: 8
 
 **Acceptance criteria**
@@ -1437,9 +1428,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** IT admin, **I want** to see top talkers, DNS activity and new devices **so that** I understand my network and spot rogue devices.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: Medium  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: Medium
 - Points: 5
 
 **Acceptance criteria**
@@ -1459,9 +1450,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** several sensors across sites **so that** branch offices are covered.
 
-- Tier: Diamond  
-- Phase 4: Diamond tier  
-- Priority: Low  
+- Tier: Diamond
+- Phase 4: Diamond tier
+- Priority: Low
 - Points: 3
 
 **Acceptance criteria**
@@ -1476,20 +1467,19 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 - [ ] Sensor fleet UI
 - [ ] Entitlement checks
 
-
 ---
 
 ## E12: Prevention and response
 
-*Act on threats safely: block, isolate and automate, with strong safeguards.* (6 stories, 52 points)
+_Act on threats safely: block, isolate and automate, with strong safeguards._ (6 stories, 52 points)
 
 ### E12-01 Response agent and signed task channel
 
 **As a** platform operator, **I want** a hardened agent that executes only signed, allowlisted actions **so that** response cannot be abused as a backdoor.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: High  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: High
 - Points: 13
 
 **Acceptance criteria**
@@ -1510,9 +1500,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** analyst, **I want** to block an attacker IP with one click **so that** an active attack is stopped quickly.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: High  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -1532,9 +1522,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** IT admin, **I want** community blocklists and local decisions **so that** known-bad IPs are blocked before they hit me.
 
-- Tier: Gold  
-- Phase 3: Gold tier  
-- Priority: Medium  
+- Tier: Gold
+- Phase 3: Gold tier
+- Priority: Medium
 - Points: 5
 
 **Acceptance criteria**
@@ -1553,9 +1543,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** analyst, **I want** to kill a process, disable a user or isolate a host **so that** I can contain an incident remotely.
 
-- Tier: Diamond  
-- Phase 4: Diamond tier  
-- Priority: Medium  
+- Tier: Diamond
+- Phase 4: Diamond tier
+- Priority: Medium
 - Points: 8
 
 **Acceptance criteria**
@@ -1575,9 +1565,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** control over when actions run automatically **so that** automation cannot cause an outage.
 
-- Tier: Diamond  
-- Phase 4: Diamond tier  
-- Priority: High  
+- Tier: Diamond
+- Phase 4: Diamond tier
+- Priority: High
 - Points: 8
 
 **Acceptance criteria**
@@ -1598,9 +1588,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** analyst, **I want** if-this-then-that playbooks from alerts to actions **so that** common incidents are handled automatically.
 
-- Tier: Diamond  
-- Phase 4: Diamond tier  
-- Priority: Medium  
+- Tier: Diamond
+- Phase 4: Diamond tier
+- Priority: Medium
 - Points: 13
 
 **Acceptance criteria**
@@ -1616,20 +1606,19 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 - [ ] Playbook builder UI
 - [ ] Test-against-history mode
 
-
 ---
 
 ## E13: Billing and subscriptions (Paystack)
 
-*Reliable paid plans with clean upgrade, downgrade and failure handling.* (12 stories, 69 points)
+_Reliable paid plans with clean upgrade, downgrade and failure handling._ (12 stories, 69 points)
 
 ### E13-01 Paystack capability spike and billing ADR
 
 **As a** platform operator, **I want** to verify what Paystack supports before designing billing **so that** I choose the architecture on facts.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Highest  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Highest
 - Points: 3
 
 **Acceptance criteria**
@@ -1648,9 +1637,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** plans mapped between our database and Paystack **so that** checkout charges the right amount.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 3
 
 **Acceptance criteria**
@@ -1669,9 +1658,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** to pay by card and activate my plan **so that** I get the features immediately.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Highest  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Highest
 - Points: 8
 
 **Acceptance criteria**
@@ -1691,9 +1680,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** secure, idempotent processing of Paystack webhooks **so that** billing state is always correct.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Highest  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Highest
 - Points: 8
 
 **Acceptance criteria**
@@ -1713,9 +1702,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** deterministic billing states and transitions **so that** behaviour is predictable and testable.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Highest  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Highest
 - Points: 8
 
 **Acceptance criteria**
@@ -1735,9 +1724,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** to upgrade instantly and pay only the difference **so that** I get the features now at a fair price.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 8
 
 **Acceptance criteria**
@@ -1757,9 +1746,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** to downgrade without losing data unexpectedly **so that** I stay in control of my data.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 8
 
 **Acceptance criteria**
@@ -1780,9 +1769,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** automatic retries and reminders on failed payments **so that** revenue is recovered without manual work.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -1802,9 +1791,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** proper invoices for each payment **so that** I can account for the expense.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -1824,9 +1813,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** to pay with M-Pesa **so that** I can pay the way I normally do.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -1846,9 +1835,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** one place to change plan, update payment and see invoices **so that** I manage billing myself.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -1868,9 +1857,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** trials, discounts and annual billing **so that** I can run launch offers.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Low  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Low
 - Points: 3
 
 **Acceptance criteria**
@@ -1885,20 +1874,19 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 - [ ] Coupon model
 - [ ] Annual plan handling
 
-
 ---
 
 ## E14: Dashboard, onboarding and operator console
 
-*A product that new customers understand within minutes and an operator console for running the business.* (6 stories, 29 points)
+_A product that new customers understand within minutes and an operator console for running the business._ (6 stories, 29 points)
 
 ### E14-01 Onboarding wizard
 
 **As a** business owner, **I want** a guided first-host setup **so that** I see value in my first 10 minutes.
 
-- Tier: Free  
-- Phase 1: MVP (Free tier)  
-- Priority: High  
+- Tier: Free
+- Phase 1: MVP (Free tier)
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -1917,9 +1905,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** a single page showing my security posture **so that** I understand risk without reading logs.
 
-- Tier: Free  
-- Phase 1: MVP (Free tier)  
-- Priority: High  
+- Tier: Free
+- Phase 1: MVP (Free tier)
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -1938,9 +1926,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** IT admin, **I want** a list of my hosts with status and versions **so that** I can manage coverage.
 
-- Tier: Silver  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Medium  
+- Tier: Silver
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Medium
 - Points: 5
 
 **Acceptance criteria**
@@ -1959,9 +1947,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** user, **I want** to manage my profile, tenant settings and notifications **so that** the product fits how I work.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Medium  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Medium
 - Points: 3
 
 **Acceptance criteria**
@@ -1980,9 +1968,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** to see what higher tiers offer in context **so that** upgrading feels natural.
 
-- Tier: Free  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Medium  
+- Tier: Free
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Medium
 - Points: 3
 
 **Acceptance criteria**
@@ -2001,9 +1989,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** an internal console to manage tenants and troubleshoot **so that** I can support customers efficiently.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 8
 
 **Acceptance criteria**
@@ -2019,20 +2007,19 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 - [ ] Audited impersonation
 - [ ] Manual billing adjustments
 
-
 ---
 
 ## E15: Platform security, privacy and legal
 
-*A security product must itself be hardened and compliant, because it holds customers' logs.* (7 stories, 30 points)
+_A security product must itself be hardened and compliant, because it holds customers' logs._ (7 stories, 30 points)
 
 ### E15-01 Threat model and secure SDLC
 
 **As a** platform operator, **I want** a documented threat model and automated security checks **so that** common weaknesses are caught early.
 
-- Tier: Platform (all tiers)  
-- Phase 0: Foundation and validation  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 0: Foundation and validation
+- Priority: High
 - Points: 3
 
 **Acceptance criteria**
@@ -2052,9 +2039,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** confidence my data is handled lawfully **so that** I can use the service without legal risk.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -2074,9 +2061,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** encryption in transit and at rest with key rotation **so that** stolen disks or traffic reveal nothing.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 5
 
 **Acceptance criteria**
@@ -2096,9 +2083,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** limits on signup, login and ingestion **so that** abuse does not exhaust resources.
 
-- Tier: Platform (all tiers)  
-- Phase 1: MVP (Free tier)  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 1: MVP (Free tier)
+- Priority: High
 - Points: 3
 
 **Acceptance criteria**
@@ -2117,9 +2104,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** clear legal terms **so that** scanning and response actions carry defined liability.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Medium  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Medium
 - Points: 3
 
 **Acceptance criteria**
@@ -2138,9 +2125,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** business owner, **I want** to export or delete my data **so that** I stay in control of my information.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Medium  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Medium
 - Points: 3
 
 **Acceptance criteria**
@@ -2159,9 +2146,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** platform operator, **I want** an independent security test before the Gold launch **so that** serious flaws are fixed before wider exposure.
 
-- Tier: Platform (all tiers)  
-- Phase 3: Gold tier  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 3: Gold tier
+- Priority: High
 - Points: 8
 
 **Acceptance criteria**
@@ -2176,20 +2163,19 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 - [ ] Fix findings
 - [ ] Retest and summary
 
-
 ---
 
 ## E16: Customer validation and launch
 
-*Prove demand early and learn from real users at every phase.* (5 stories, 19 points)
+_Prove demand early and learn from real users at every phase._ (5 stories, 19 points)
 
 ### E16-01 Customer discovery interviews
 
 **As a** founder, **I want** conversations with at least 10 target SMEs **so that** I build what they will pay for.
 
-- Tier: Platform (all tiers)  
-- Phase 0: Foundation and validation  
-- Priority: Highest  
+- Tier: Platform (all tiers)
+- Phase 0: Foundation and validation
+- Priority: Highest
 - Points: 3
 
 **Acceptance criteria**
@@ -2208,9 +2194,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** founder, **I want** 3-5 pilot customers on the MVP **so that** I get real data and feedback before charging.
 
-- Tier: Free  
-- Phase 1: MVP (Free tier)  
-- Priority: Highest  
+- Tier: Free
+- Phase 1: MVP (Free tier)
+- Priority: Highest
 - Points: 5
 
 **Acceptance criteria**
@@ -2230,9 +2216,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** prospect, **I want** to understand the product and how to install it **so that** I can decide quickly.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Medium  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Medium
 - Points: 5
 
 **Acceptance criteria**
@@ -2251,9 +2237,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** founder, **I want** evidence for tier contents and prices **so that** plans match what customers value.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: High  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: High
 - Points: 3
 
 **Acceptance criteria**
@@ -2272,9 +2258,9 @@ Tier tags: **Platform** = needed by every tier; **Free / Silver / Gold / Diamond
 
 **As a** founder, **I want** a way to receive, track and answer support requests **so that** customers trust the service.
 
-- Tier: Platform (all tiers)  
-- Phase 2: Silver tier and billing (paid launch)  
-- Priority: Medium  
+- Tier: Platform (all tiers)
+- Phase 2: Silver tier and billing (paid launch)
+- Priority: Medium
 - Points: 3
 
 **Acceptance criteria**

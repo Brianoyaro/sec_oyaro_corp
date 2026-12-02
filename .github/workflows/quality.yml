@@ -1,0 +1,67 @@
+name: Code Quality
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install API dependencies
+        working-directory: api
+        run: uv sync --frozen
+
+      - name: Python lint
+        working-directory: api
+        run: uv run ruff check .
+
+      - name: Python formatting
+        working-directory: api
+        run: uv run ruff format --check .
+
+      - name: Python type checking
+        working-directory: api
+        run: uv run mypy .
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Install UI dependencies
+        working-directory: ui
+        run: npm ci
+
+      - name: ESLint
+        working-directory: ui
+        run: npm run lint
+
+      - name: TypeScript
+        working-directory: ui
+        run: npm run typecheck
+
+      - name: UI build
+        working-directory: ui
+        run: npm run build
+
+      - name: Pre-commit
+        run: |
+          pip install pre-commit
+          pre-commit run --all-files
