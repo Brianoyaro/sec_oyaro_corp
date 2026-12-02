@@ -19,7 +19,6 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --python /usr/local/bin/python3.12
 
 
-RUN /app/.venv/bin/python -m pip --version || true
 RUN test -x /app/.venv/bin/uvicorn
 
 # Copy application files
