@@ -3,12 +3,25 @@ name: Code Quality
 on:
   push:
     branches: [main, develop]
+
   pull_request:
     branches: [main, develop]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  quality:
+  api-quality:
+    name: API Quality
     runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: api
 
     steps:
       - name: Checkout
@@ -23,20 +36,31 @@ jobs:
         uses: astral-sh/setup-uv@v5
 
       - name: Install API dependencies
-        working-directory: api
         run: uv sync --frozen
 
-      - name: Python lint
-        working-directory: api
+      - name: Ruff lint
         run: uv run ruff check .
 
-      - name: Python formatting
-        working-directory: api
+      - name: Ruff format
         run: uv run ruff format --check .
 
-      - name: Python type checking
-        working-directory: api
+      - name: Mypy
         run: uv run mypy .
+
+      - name: Unit tests
+        run: uv run pytest -v
+
+  ui-quality:
+    name: UI Quality
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ui
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -45,23 +69,36 @@ jobs:
           cache: npm
           cache-dependency-path: ui/package-lock.json
 
-      - name: Install UI dependencies
-        working-directory: ui
+      - name: Install dependencies
         run: npm ci
 
       - name: ESLint
-        working-directory: ui
         run: npm run lint
 
       - name: TypeScript
-        working-directory: ui
         run: npm run typecheck
 
+      - name: Unit tests
+        run: npm run test -- --run
+
       - name: UI build
-        working-directory: ui
         run: npm run build
 
-      - name: Pre-commit
-        run: |
-          pip install pre-commit
-          pre-commit run --all-files
+  pre-commit:
+    name: Pre-commit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pre-commit
+        run: pip install pre-commit
+
+      - name: Run hooks
+        run: pre-commit run --all-files
