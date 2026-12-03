@@ -220,6 +220,11 @@ The resulting layout will be:
 ├── rollback.sh
 ├── sops-env.sh
 ├── rotate-secrets.sh
+├── backup.sh
+├── restore-drill.sh
+├── docker-compose.restore.yml
+├── sec-oyaro-backup@.service
+├── sec-oyaro-backup@.timer
 ├── monitoring/
 ├── schema_postgres.sql
 ├── schema_clickhouse.sql
@@ -242,6 +247,11 @@ to the shared deployment directory:
 ├── rollback.sh
 ├── sops-env.sh
 ├── rotate-secrets.sh
+├── backup.sh
+├── restore-drill.sh
+├── docker-compose.restore.yml
+├── sec-oyaro-backup@.service
+├── sec-oyaro-backup@.timer
 ├── monitoring/
 ├── schema_postgres.sql
 └── schema_clickhouse.sql
@@ -252,6 +262,8 @@ From the repository root, transfer the files with `scp`:
 ```bash
 scp deploy/docker-compose.production.yml deploy/deploy.sh deploy/migrate.sh \
   deploy/rollback.sh deploy/sops-env.sh deploy/rotate-secrets.sh \
+  deploy/backup.sh deploy/restore-drill.sh deploy/docker-compose.restore.yml \
+  deploy/systemd/sec-oyaro-backup@.service deploy/systemd/sec-oyaro-backup@.timer \
   docs/schema_postgres.sql docs/schema_clickhouse.sql \
   YOUR_SSH_USER@YOUR_VPS_HOST:/tmp/
 scp -r deploy/monitoring YOUR_SSH_USER@YOUR_VPS_HOST:/tmp/
@@ -262,16 +274,21 @@ Then, on the VPS, move them into place:
 ```bash
 sudo mv /tmp/docker-compose.production.yml /tmp/deploy.sh /tmp/migrate.sh \
   /tmp/rollback.sh /tmp/sops-env.sh /tmp/rotate-secrets.sh \
+  /tmp/backup.sh /tmp/restore-drill.sh /tmp/docker-compose.restore.yml \
+  /tmp/sec-oyaro-backup@.service /tmp/sec-oyaro-backup@.timer \
   /tmp/schema_postgres.sql /tmp/schema_clickhouse.sql /tmp/monitoring \
   /opt/sec-oyaro/
 sudo chown "$USER":"$USER" /opt/sec-oyaro/docker-compose.production.yml \
   /opt/sec-oyaro/deploy.sh /opt/sec-oyaro/migrate.sh \
   /opt/sec-oyaro/rollback.sh /opt/sec-oyaro/sops-env.sh \
-  /opt/sec-oyaro/rotate-secrets.sh /opt/sec-oyaro/schema_postgres.sql \
-  /opt/sec-oyaro/schema_clickhouse.sql
+  /opt/sec-oyaro/rotate-secrets.sh /opt/sec-oyaro/backup.sh \
+  /opt/sec-oyaro/restore-drill.sh /opt/sec-oyaro/docker-compose.restore.yml \
+  /opt/sec-oyaro/sec-oyaro-backup@.service /opt/sec-oyaro/sec-oyaro-backup@.timer \
+  /opt/sec-oyaro/schema_postgres.sql /opt/sec-oyaro/schema_clickhouse.sql
 sudo chmod 700 /opt/sec-oyaro/deploy.sh /opt/sec-oyaro/migrate.sh \
   /opt/sec-oyaro/rollback.sh /opt/sec-oyaro/sops-env.sh \
-  /opt/sec-oyaro/rotate-secrets.sh
+  /opt/sec-oyaro/rotate-secrets.sh /opt/sec-oyaro/backup.sh \
+  /opt/sec-oyaro/restore-drill.sh
 ```
 
 Replace `YOUR_SSH_USER` and `YOUR_VPS_HOST` with the appropriate SSH
@@ -304,6 +321,9 @@ EVENT_INGEST_TOKEN=REPLACE_WITH_STAGING_INGEST_TOKEN
 GRAFANA_ADMIN_PASSWORD=REPLACE_WITH_STAGING_GRAFANA_PASSWORD
 POSTGRES_HOST_PORT=15432
 CLICKHOUSE_HTTP_HOST_PORT=18123
+RESTIC_REPOSITORY=sftp:BACKUP_USER@BACKUP_HOST:/srv/restic/sec-oyaro/staging
+RESTIC_PASSWORD=REPLACE_WITH_A_LONG_RANDOM_RESTIC_PASSWORD
+BACKUP_HEARTBEAT_URL=https://uptime.betterstack.com/api/v1/heartbeat/STAGING_TOKEN
 ```
 
 ### 4.2 Production environment
@@ -326,6 +346,9 @@ EVENT_INGEST_TOKEN=REPLACE_WITH_PRODUCTION_INGEST_TOKEN
 GRAFANA_ADMIN_PASSWORD=REPLACE_WITH_PRODUCTION_GRAFANA_PASSWORD
 POSTGRES_HOST_PORT=25432
 CLICKHOUSE_HTTP_HOST_PORT=28123
+RESTIC_REPOSITORY=sftp:BACKUP_USER@BACKUP_HOST:/srv/restic/sec-oyaro/production
+RESTIC_PASSWORD=REPLACE_WITH_A_DIFFERENT_LONG_RANDOM_RESTIC_PASSWORD
+BACKUP_HEARTBEAT_URL=https://uptime.betterstack.com/api/v1/heartbeat/PRODUCTION_TOKEN
 ```
 
 ### 4.3 Generate strong, unique secrets
@@ -345,6 +368,8 @@ Use different values for:
 5.  Staging event-ingestion bearer token
 6.  Production event-ingestion bearer token
 7.  A unique Grafana administrator password in each environment
+8.  A Restic repository password for staging
+9.  A different Restic repository password for production
 
 Do not reuse staging credentials in production. Keep the plaintext
 dotenv files and age private key in an approved secrets manager; never
@@ -590,6 +615,100 @@ ClickHouse server image's HTTP interface uses `8123`; Compose maps those
 container ports to the loopback-only host ports above. The ClickHouse
 native TCP port `9000` is intentionally not published. Close the SSH
 tunnel when finished.
+
+### Nightly encrypted database backups
+
+The production ClickHouse image mounts a dedicated backup disk at
+`/var/lib/clickhouse/backups`. `backup.sh` creates a PostgreSQL custom
+dump and a native ClickHouse `BACKUP DATABASE sec`, then sends both
+artifacts to a Restic repository. Restic encrypts and authenticates the
+repository with `RESTIC_PASSWORD`; use a different repository path and
+password for each environment. Keep the SFTP server and its storage in a
+different failure domain from this VPS. The staging and production
+example repository paths above are placeholders: replace them with a
+dedicated SFTP account and offsite host.
+
+On Ubuntu/Debian, install Restic and the required archive/network tools:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y restic curl tar openssl
+```
+
+SOPS, age, and Docker Compose should already be installed from the
+previous setup steps. Set up a dedicated SFTP account and SSH key for the
+deployment user; pin the offsite server's SSH host key in that user's
+`~/.ssh/known_hosts`. Keep the SSH private key and Restic password out of
+the repository. SOPS encrypts each environment's `RESTIC_REPOSITORY`,
+`RESTIC_PASSWORD`, and Better Stack heartbeat URL in `.env.enc`.
+
+Initialize each repository and run a first backup manually:
+
+```bash
+SOPS_AGE_KEY_FILE=/etc/sops/age/keys.txt \
+  /opt/sec-oyaro/backup.sh staging --init
+SOPS_AGE_KEY_FILE=/etc/sops/age/keys.txt \
+  /opt/sec-oyaro/backup.sh production --init
+```
+
+Only use `--init` for a new, empty repository. Subsequent runs omit it.
+Each successful run performs a repository integrity check and retains
+the last 7 daily, 5 weekly, and 12 monthly snapshots per environment.
+`--prune` reclaims space remotely. Failed runs call the configured
+Better Stack heartbeat's `/fail` endpoint; without that call, a missed
+heartbeat also alerts.
+
+Create one Better Stack heartbeat monitor per environment, with a
+30-hour expected interval (the jobs run nightly with up to 15 minutes
+random delay). Configure phone/SMS escalation and recovery notices.
+Run a deliberate test failure and verify the phone alert. A heartbeat
+monitor is external to the VPS, so it can also alert when the VPS is
+unreachable.
+
+Install the included systemd service and timer on the VPS. Change
+`User=sec-oyaro` in the service file to the actual deployment account if
+it differs; that account must be able to access Docker, the age key, the
+encrypted environment files, and the SFTP SSH key.
+
+```bash
+sudo install -m 644 /opt/sec-oyaro/sec-oyaro-backup@.service \
+  /etc/systemd/system/
+sudo install -m 644 /opt/sec-oyaro/sec-oyaro-backup@.timer \
+  /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now \
+  sec-oyaro-backup@staging.timer sec-oyaro-backup@production.timer
+systemctl list-timers 'sec-oyaro-backup@*'
+```
+
+Inspect status and logs with:
+
+```bash
+systemctl status sec-oyaro-backup@staging.service
+journalctl -u sec-oyaro-backup@staging.service --since today
+```
+
+### Quarterly clean-machine restore drill
+
+At least quarterly, provision a separate clean Linux machine with Docker,
+Restic, SOPS, age, `openssl`, and `tar`. Copy the encrypted environment
+file, `sops-env.sh`, `restore-drill.sh`, `docker-compose.restore.yml`, and
+the `monitoring/` directory to `/opt/sec-oyaro`; provision the age private
+key and offsite SFTP SSH identity from your secured recovery store. Do
+not copy or attach the production Docker volumes. Run:
+
+```bash
+SOPS_AGE_KEY_FILE=/etc/sops/age/keys.txt \
+  /opt/sec-oyaro/restore-drill.sh production latest
+```
+
+The script downloads the selected snapshot, starts isolated empty
+PostgreSQL and ClickHouse containers with fresh volumes, restores both
+databases, queries the restored tenant and event tables, prints their
+row counts and elapsed seconds, and removes only its uniquely named test
+containers and volumes on exit. Save the command output and snapshot ID
+with the quarterly recovery evidence. Investigate any failed restore or
+query before considering the drill successful.
 
 ## 7. Configure GitHub Actions deployments
 

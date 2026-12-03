@@ -46,7 +46,9 @@ jobs:
           VPS_USER: ${{ secrets.VPS_USER }}
         run: |
           scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes \
-            deploy/deploy.sh deploy/migrate.sh deploy/rollback.sh deploy/sops-env.sh deploy/rotate-secrets.sh deploy/docker-compose.production.yml \
+            deploy/deploy.sh deploy/migrate.sh deploy/rollback.sh deploy/sops-env.sh deploy/rotate-secrets.sh \
+            deploy/backup.sh deploy/restore-drill.sh deploy/docker-compose.restore.yml deploy/docker-compose.production.yml \
+            deploy/systemd/sec-oyaro-backup@.service deploy/systemd/sec-oyaro-backup@.timer \
             docs/schema_postgres.sql docs/schema_clickhouse.sql \
             "$VPS_USER@$VPS_HOST:/opt/sec-oyaro/"
           scp -r -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes \
@@ -61,5 +63,5 @@ jobs:
         run: |
           ssh -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes \
             "$VPS_USER@$VPS_HOST" \
-            "chmod 700 /opt/sec-oyaro/deploy.sh /opt/sec-oyaro/migrate.sh /opt/sec-oyaro/rollback.sh /opt/sec-oyaro/sops-env.sh /opt/sec-oyaro/rotate-secrets.sh && \
+            "chmod 700 /opt/sec-oyaro/deploy.sh /opt/sec-oyaro/migrate.sh /opt/sec-oyaro/rollback.sh /opt/sec-oyaro/sops-env.sh /opt/sec-oyaro/rotate-secrets.sh /opt/sec-oyaro/backup.sh /opt/sec-oyaro/restore-drill.sh && \
             SOPS_AGE_KEY_FILE=/etc/sops/age/keys.txt /opt/sec-oyaro/deploy.sh production '$IMAGE_TAG'"
