@@ -8,6 +8,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Required}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./schema_postgres.sql:/migrations/schema_postgres.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U platform -d platform"]
       interval: 10s
@@ -26,6 +27,7 @@ services:
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
     volumes:
       - clickhouse_data:/var/lib/clickhouse
+      - ./schema_clickhouse.sql:/migrations/schema_clickhouse.sql:ro
     healthcheck:
       test:
         - CMD-SHELL

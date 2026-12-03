@@ -67,14 +67,13 @@ def events():
     try:
         ch = clickhouse()
         result = ch.query(
-            "SELECT tenant_id, event_name, event_time "
-            "FROM events ORDER BY event_time DESC LIMIT 100"
+            "SELECT tenant_id, event_action, ts FROM sec.events ORDER BY ts DESC LIMIT 100"
         )
         ch.close()
 
         return [
             {
-                "tenant_id": row[0],
+                "tenant_id": str(row[0]),
                 "event_name": row[1],
                 "event_time": row[2].isoformat(),
             }

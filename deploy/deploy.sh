@@ -104,6 +104,24 @@ if ! IMAGE_TAG="$IMAGE_TAG" "${COMPOSE[@]}" pull; then
   exit 1
 fi
 
+if ! IMAGE_TAG="$IMAGE_TAG" "${COMPOSE[@]}" up -d --wait postgres clickhouse redis; then
+  echo "Database services did not become healthy. Deployment cancelled." >&2
+  exit 1
+fi
+
+if ! IMAGE_TAG="$IMAGE_TAG" "${BASE_DIR}/migrate.sh" "$ENVIRONMENT"; then
+  echo "Database migration failed. Application deployment cancelled." >&2
+  exit 1
+fi
+
+if [[ "$ENVIRONMENT" == "staging" ]]; then
+  if ! IMAGE_TAG="$IMAGE_TAG" "${COMPOSE[@]}" run --rm --no-deps api \
+    python scripts/seed.py; then
+    echo "Staging demo data seeding failed. Application deployment cancelled." >&2
+    exit 1
+  fi
+fi
+
 if ! IMAGE_TAG="$IMAGE_TAG" "${COMPOSE[@]}" up -d --remove-orphans; then
   echo "Container startup failed." >&2
 

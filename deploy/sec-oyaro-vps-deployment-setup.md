@@ -216,7 +216,10 @@ The resulting layout will be:
 /opt/sec-oyaro/
 ├── docker-compose.production.yml
 ├── deploy.sh
+├── migrate.sh
 ├── rollback.sh
+├── schema_postgres.sql
+├── schema_clickhouse.sql
 ├── staging/
 │   ├── .env
 │   └── state/
@@ -225,31 +228,39 @@ The resulting layout will be:
     └── state/
 ```
 
-Copy the production Compose file and deployment scripts to the shared
-deployment directory:
+Copy the production Compose file, deployment scripts, and database schemas
+to the shared deployment directory:
 
 ```text
 /opt/sec-oyaro/
 ├── docker-compose.production.yml
 ├── deploy.sh
-└── rollback.sh
+├── migrate.sh
+├── rollback.sh
+├── schema_postgres.sql
+└── schema_clickhouse.sql
 ```
 
 From the repository root, transfer the files with `scp`:
 
 ```bash
-scp deploy/docker-compose.production.yml deploy/deploy.sh deploy/rollback.sh \
+scp deploy/docker-compose.production.yml deploy/deploy.sh deploy/migrate.sh \
+  deploy/rollback.sh docs/schema_postgres.sql docs/schema_clickhouse.sql \
   YOUR_SSH_USER@YOUR_VPS_HOST:/tmp/
 ```
 
 Then, on the VPS, move them into place:
 
 ```bash
-sudo mv /tmp/docker-compose.production.yml /tmp/deploy.sh /tmp/rollback.sh \
+sudo mv /tmp/docker-compose.production.yml /tmp/deploy.sh /tmp/migrate.sh \
+  /tmp/rollback.sh /tmp/schema_postgres.sql /tmp/schema_clickhouse.sql \
   /opt/sec-oyaro/
 sudo chown "$USER":"$USER" /opt/sec-oyaro/docker-compose.production.yml \
-  /opt/sec-oyaro/deploy.sh /opt/sec-oyaro/rollback.sh
-sudo chmod 700 /opt/sec-oyaro/deploy.sh /opt/sec-oyaro/rollback.sh
+  /opt/sec-oyaro/deploy.sh /opt/sec-oyaro/migrate.sh \
+  /opt/sec-oyaro/rollback.sh /opt/sec-oyaro/schema_postgres.sql \
+  /opt/sec-oyaro/schema_clickhouse.sql
+sudo chmod 700 /opt/sec-oyaro/deploy.sh /opt/sec-oyaro/migrate.sh \
+  /opt/sec-oyaro/rollback.sh
 ```
 
 Replace `YOUR_SSH_USER` and `YOUR_VPS_HOST` with the appropriate SSH
@@ -415,7 +426,9 @@ The workflows in `.github/workflows/` run this release sequence:
    are not published for pull requests.
 2. After a successful push to `main`, the tested commit's API and UI images
    are pushed to GitHub Container Registry (GHCR), tagged with the full
-   commit SHA, and deployed to staging.
+   commit SHA, and deployed to staging. Deployment waits for PostgreSQL and
+   ClickHouse, applies their schemas, and seeds demo data in staging only
+   before starting the application image.
 3. Production deployment starts after staging succeeds, then waits for the
    required approval configured on the `production` GitHub Environment.
 4. A manual rollback workflow deploys the environment's previous successful
@@ -581,6 +594,13 @@ and Publish Images**, and **Deploy to Staging** workflow runs. Confirm the
 staging URL and `/healthz` before approving the pending **Deploy to
 Production** run. A failed quality, image build, image pull, or staging
 health check prevents progression to production.
+
+The PostgreSQL baseline is recorded in `schema_migrations` and is applied
+only to an empty, unversioned database. Deployment stops rather than
+overwriting an unversioned PostgreSQL schema. ClickHouse applies its
+idempotent `CREATE ... IF NOT EXISTS` schema before each release. Back up
+existing data and create an explicit migration when a database already has
+unversioned application tables.
 
 ## 8. Rollback runbook
 

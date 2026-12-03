@@ -2,6 +2,7 @@ import importlib
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+from uuid import UUID
 
 from fastapi.testclient import TestClient
 
@@ -27,8 +28,10 @@ class PostgresConnection:
 class ClickHouseClient:
     def __init__(self, rows=None):
         self.rows = rows or []
+        self.queries = []
 
     def query(self, query):
+        self.queries.append(query)
         if query == "SELECT 1":
             return object()
 
@@ -80,17 +83,22 @@ def test_healthz_returns_503_when_dependency_is_unavailable(monkeypatch):
 
 
 def test_events_returns_clickhouse_rows(monkeypatch):
+    tenant_id = UUID("b1c8b7b0-cf68-5f95-ae8a-50aef5dd8e31")
     rows = [
-        ("demo-tenant-001", "user.signup", datetime(2026, 12, 2, 10, tzinfo=UTC)),
+        (tenant_id, "user.signup", datetime(2026, 12, 2, 10, tzinfo=UTC)),
     ]
-    monkeypatch.setattr(main, "clickhouse", lambda: ClickHouseClient(rows))
+    clickhouse_client = ClickHouseClient(rows)
+    monkeypatch.setattr(main, "clickhouse", lambda: clickhouse_client)
 
     response = client.get("/api/events")
 
     assert response.status_code == 200
+    assert clickhouse_client.queries == [
+        "SELECT tenant_id, event_action, ts FROM sec.events ORDER BY ts DESC LIMIT 100"
+    ]
     assert response.json() == [
         {
-            "tenant_id": "demo-tenant-001",
+            "tenant_id": str(tenant_id),
             "event_name": "user.signup",
             "event_time": "2026-12-02T10:00:00+00:00",
         }
