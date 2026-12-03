@@ -476,7 +476,8 @@ Convention: `invoices.amount_minor` is the total including tax, and `tax_minor` 
 
 ## 7. Practical notes
 
-- Run migrations with a tool such as Alembic and keep seed data for plans, features and quotas in a migration.
+- `make up` and the staging/production deployment scripts apply the documented PostgreSQL and ClickHouse baseline schemas before starting the API. PostgreSQL records the applied baseline in `schema_migrations`; the deploy script refuses to apply it over unversioned existing tables. ClickHouse DDL is idempotent and reapplied before each application deployment.
+- Keep demo seed data separate from schema migrations. Add future schema changes as new, versioned migrations; do not edit the PostgreSQL baseline after it has been applied to a persistent environment.
 - Test RLS with two tenants in CI: any query that returns the other tenant's row must fail the build.
 - Add indexes only after measuring; the ones in the schema cover the main screens (alerts by status, hosts by status, findings by status).
 - For ClickHouse, load-test `sec.events` with 10M rows per tenant before finalizing the ORDER BY and skip indexes.

@@ -45,7 +45,8 @@ jobs:
           VPS_USER: ${{ secrets.VPS_USER }}
         run: |
           scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes \
-            deploy/deploy.sh deploy/rollback.sh deploy/docker-compose.production.yml \
+            deploy/deploy.sh deploy/migrate.sh deploy/rollback.sh deploy/docker-compose.production.yml \
+            docs/schema_postgres.sql docs/schema_clickhouse.sql \
             "$VPS_USER@$VPS_HOST:/opt/sec-oyaro/"
 
       - name: Deploy staging image
@@ -56,5 +57,5 @@ jobs:
         run: |
           ssh -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes \
             "$VPS_USER@$VPS_HOST" \
-            "chmod 700 /opt/sec-oyaro/deploy.sh /opt/sec-oyaro/rollback.sh && \
+            "chmod 700 /opt/sec-oyaro/deploy.sh /opt/sec-oyaro/migrate.sh /opt/sec-oyaro/rollback.sh && \
             /opt/sec-oyaro/deploy.sh staging '$IMAGE_TAG'"

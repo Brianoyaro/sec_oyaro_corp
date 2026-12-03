@@ -1,7 +1,9 @@
 
-.PHONY: up down restart logs ps seed reset build lint format format-check typecheck check pre-commit python-code-security
+.PHONY: up down restart logs ps seed migrate reset build lint format format-check typecheck check pre-commit python-code-security
 
 up:
+	docker compose up -d --wait postgres clickhouse redis
+	./deploy/migrate.sh local
 	docker compose up --build -d
 
 down:
@@ -19,12 +21,16 @@ ps:
 seed:
 	docker compose exec api python scripts/seed.py
 
+migrate:
+	docker compose up -d --wait postgres clickhouse redis
+	./deploy/migrate.sh local
+
 build:
 	docker compose build
 
 reset:
 	docker compose down -v
-	docker compose up --build -d
+	$(MAKE) up
 
 
 lint:
