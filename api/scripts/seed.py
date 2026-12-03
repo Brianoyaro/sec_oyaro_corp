@@ -1,14 +1,12 @@
-import os
 import uuid
 from datetime import UTC, datetime, timedelta
 
-import clickhouse_connect
-import psycopg
+from config import clickhouse, postgres
 
 tenant_id = uuid.uuid5(uuid.NAMESPACE_DNS, "sec-oyaro.demo-tenant-001")
 host_id = uuid.uuid5(tenant_id, "demo-host")
 
-with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
+with postgres() as conn:
     conn.execute(
         """
         INSERT INTO plans (code, name, rank)
@@ -26,13 +24,7 @@ with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         (tenant_id, "Demo Tenant", "demo-tenant"),
     )
 
-ch = clickhouse_connect.get_client(
-    host=os.environ["CLICKHOUSE_HOST"],
-    port=int(os.getenv("CLICKHOUSE_PORT", "8123")),
-    username=os.environ["CLICKHOUSE_USER"],
-    password=os.environ["CLICKHOUSE_PASSWORD"],
-    database=os.environ["CLICKHOUSE_DATABASE"],
-)
+ch = clickhouse()
 
 now = datetime.now(UTC)
 

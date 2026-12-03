@@ -1,0 +1,58 @@
+groups:
+  - name: platform-availability
+    rules:
+      - alert: APIDown
+        expr: up{job="api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Platform API scrape target is down
+
+      - alert: ClickHouseDown
+        expr: up{job="clickhouse"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: ClickHouse metrics endpoint is down
+
+      - alert: RedisEventWorkerDown
+        expr: up{job="event-worker"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Redis event worker metrics endpoint is down
+
+      - alert: PlatformHealthProbeFailed
+        expr: probe_success{job="platform-health"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: A platform HTTP health probe is failing
+
+      - alert: RedisEventQueueLagHigh
+        expr: redis_stream_lag{consumer_group="clickhouse-writers"} > 100
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Redis event stream has more than 100 undelivered events
+
+      - alert: RedisEventQueueLagUnknown
+        expr: redis_stream_lag{consumer_group="clickhouse-writers"} < 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Redis event stream lag could not be measured
+
+      - alert: RedisEventQueuePending
+        expr: redis_stream_pending_messages{consumer_group="clickhouse-writers"} > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Redis event messages remain unacknowledged

@@ -218,13 +218,16 @@ The resulting layout will be:
 ├── deploy.sh
 ├── migrate.sh
 ├── rollback.sh
+├── sops-env.sh
+├── rotate-secrets.sh
+├── monitoring/
 ├── schema_postgres.sql
 ├── schema_clickhouse.sql
 ├── staging/
-│   ├── .env
+│   ├── .env.enc
 │   └── state/
 └── production/
-    ├── .env
+    ├── .env.enc
     └── state/
 ```
 
@@ -237,6 +240,9 @@ to the shared deployment directory:
 ├── deploy.sh
 ├── migrate.sh
 ├── rollback.sh
+├── sops-env.sh
+├── rotate-secrets.sh
+├── monitoring/
 ├── schema_postgres.sql
 └── schema_clickhouse.sql
 ```
@@ -245,22 +251,27 @@ From the repository root, transfer the files with `scp`:
 
 ```bash
 scp deploy/docker-compose.production.yml deploy/deploy.sh deploy/migrate.sh \
-  deploy/rollback.sh docs/schema_postgres.sql docs/schema_clickhouse.sql \
+  deploy/rollback.sh deploy/sops-env.sh deploy/rotate-secrets.sh \
+  docs/schema_postgres.sql docs/schema_clickhouse.sql \
   YOUR_SSH_USER@YOUR_VPS_HOST:/tmp/
+scp -r deploy/monitoring YOUR_SSH_USER@YOUR_VPS_HOST:/tmp/
 ```
 
 Then, on the VPS, move them into place:
 
 ```bash
 sudo mv /tmp/docker-compose.production.yml /tmp/deploy.sh /tmp/migrate.sh \
-  /tmp/rollback.sh /tmp/schema_postgres.sql /tmp/schema_clickhouse.sql \
+  /tmp/rollback.sh /tmp/sops-env.sh /tmp/rotate-secrets.sh \
+  /tmp/schema_postgres.sql /tmp/schema_clickhouse.sql /tmp/monitoring \
   /opt/sec-oyaro/
 sudo chown "$USER":"$USER" /opt/sec-oyaro/docker-compose.production.yml \
   /opt/sec-oyaro/deploy.sh /opt/sec-oyaro/migrate.sh \
-  /opt/sec-oyaro/rollback.sh /opt/sec-oyaro/schema_postgres.sql \
+  /opt/sec-oyaro/rollback.sh /opt/sec-oyaro/sops-env.sh \
+  /opt/sec-oyaro/rotate-secrets.sh /opt/sec-oyaro/schema_postgres.sql \
   /opt/sec-oyaro/schema_clickhouse.sql
 sudo chmod 700 /opt/sec-oyaro/deploy.sh /opt/sec-oyaro/migrate.sh \
-  /opt/sec-oyaro/rollback.sh
+  /opt/sec-oyaro/rollback.sh /opt/sec-oyaro/sops-env.sh \
+  /opt/sec-oyaro/rotate-secrets.sh
 ```
 
 Replace `YOUR_SSH_USER` and `YOUR_VPS_HOST` with the appropriate SSH
@@ -268,16 +279,17 @@ username and VPS hostname or IP address.
 
 ## 4. Create environment files
 
-Each environment must have its own `.env` file. This keeps staging and
-production settings separate and allows each environment to use
-different credentials and application configuration.
+Each environment must have its own SOPS-encrypted `.env.enc` file. The
+decrypted file exists only temporarily during deployment; the VPS age
+private key must remain outside the repository and readable only by the
+deployment account.
 
 ### 4.1 Staging environment
 
-Create the staging environment file:
+Create a temporary staging dotenv file on a trusted workstation:
 
 ```bash
-nano /opt/sec-oyaro/staging/.env
+nano staging.env
 ```
 
 Add:
@@ -288,14 +300,16 @@ UI_PORT=8081
 
 POSTGRES_PASSWORD=REPLACE_WITH_STAGING_POSTGRES_PASSWORD
 CLICKHOUSE_PASSWORD=REPLACE_WITH_STAGING_CLICKHOUSE_PASSWORD
+EVENT_INGEST_TOKEN=REPLACE_WITH_STAGING_INGEST_TOKEN
+GRAFANA_ADMIN_PASSWORD=REPLACE_WITH_STAGING_GRAFANA_PASSWORD
 ```
 
 ### 4.2 Production environment
 
-Create the production environment file:
+Create a temporary production dotenv file on a trusted workstation:
 
 ```bash
-nano /opt/sec-oyaro/production/.env
+nano production.env
 ```
 
 Add:
@@ -306,44 +320,70 @@ UI_PORT=8082
 
 POSTGRES_PASSWORD=REPLACE_WITH_PRODUCTION_POSTGRES_PASSWORD
 CLICKHOUSE_PASSWORD=REPLACE_WITH_PRODUCTION_CLICKHOUSE_PASSWORD
+EVENT_INGEST_TOKEN=REPLACE_WITH_PRODUCTION_INGEST_TOKEN
+GRAFANA_ADMIN_PASSWORD=REPLACE_WITH_PRODUCTION_GRAFANA_PASSWORD
 ```
 
-### 4.3 Generate strong, unique passwords
+### 4.3 Generate strong, unique secrets
 
-Generate a password with:
+Generate each password/token independently:
 
 ```bash
 openssl rand -hex 32
 ```
 
-Run the command separately for each password. Use four different values:
+Use different values for:
 
 1.  Staging PostgreSQL password
 2.  Staging ClickHouse password
 3.  Production PostgreSQL password
 4.  Production ClickHouse password
+5.  Staging event-ingestion bearer token
+6.  Production event-ingestion bearer token
+7.  A unique Grafana administrator password in each environment
 
-Do not reuse staging credentials in production. Store the generated
-credentials in an approved password manager and do not commit `.env`
-files to Git.
+Do not reuse staging credentials in production. Keep the plaintext
+dotenv files and age private key in an approved secrets manager; never
+commit them to Git.
 
-### 4.4 Restrict environment-file permissions
+### 4.4 Encrypt environment files with SOPS and age
 
-Set the files so that only the owner can read and modify them:
-
-```bash
-chmod 600 /opt/sec-oyaro/staging/.env
-chmod 600 /opt/sec-oyaro/production/.env
-```
-
-Confirm their permissions:
+Install `sops` and `age` on the trusted workstation and VPS. Generate an
+age key on the VPS and keep it outside `/opt/sec-oyaro`:
 
 ```bash
-ls -l /opt/sec-oyaro/staging/.env \
-      /opt/sec-oyaro/production/.env
+sudo install -d -m 700 -o "$USER" -g "$USER" /etc/sops/age
+age-keygen -o /etc/sops/age/keys.txt
+chmod 600 /etc/sops/age/keys.txt
+age-keygen -y /etc/sops/age/keys.txt
 ```
 
-The expected permission mode is `-rw-------` for each file.
+The last command prints the public `age1...` recipient. Keep the private
+key on the VPS and store the recipient in your password manager. On the
+workstation, encrypt each file for that recipient:
+
+```bash
+export AGE_RECIPIENT=age1REPLACE_WITH_VPS_PUBLIC_RECIPIENT
+sops encrypt --age "$AGE_RECIPIENT" --input-type dotenv --output-type dotenv \
+  staging.env > staging.env.enc
+sops encrypt --age "$AGE_RECIPIENT" --input-type dotenv --output-type dotenv \
+  production.env > production.env.enc
+```
+
+Copy only the encrypted files to the VPS:
+
+```bash
+scp staging.env.enc YOUR_SSH_USER@YOUR_VPS_HOST:/opt/sec-oyaro/staging/.env.enc
+scp production.env.enc YOUR_SSH_USER@YOUR_VPS_HOST:/opt/sec-oyaro/production/.env.enc
+```
+
+The GitHub deployment workflows set
+`SOPS_AGE_KEY_FILE=/etc/sops/age/keys.txt`; for a manual deploy, export
+that variable in the shell first. Restrict `.env.enc` to owner read/write.
+The deploy scripts decrypt it to a mode-600 temporary file, pass that
+file to Compose, and remove it on exit. Keep encrypted and plaintext
+files out of the repository. Avoid printing decrypted values into CI or
+shell logs.
 
 ## 5. Important deployment notes
 
@@ -406,9 +446,10 @@ Use this checklist before starting the application containers:
       `/opt/sec-oyaro/production`.
 - [ ] Copied the Compose file to
       `/opt/sec-oyaro/docker-compose.production.yml`.
-- [ ] Created both environment files.
-- [ ] Generated four unique database passwords.
-- [ ] Set both `.env` files to permission mode `600`.
+- [ ] Installed `sops` and `age` on the VPS and workstation.
+- [ ] Created an age key outside the deployment directory.
+- [ ] Created and uploaded both `.env.enc` files.
+- [ ] Generated separate database, ingestion-token, and Grafana secrets.
 - [ ] Confirmed the Compose file's port mappings and
       environment-variable names match these files.
 - [ ] Built and published the required images.
@@ -416,6 +457,58 @@ Use this checklist before starting the application containers:
 
 **Do not start the Compose projects until the image and configuration
 checks are complete.**
+
+## 8. Observability, uptime alerts, and secret rotation
+
+The production Compose project starts Prometheus, Grafana, PostgreSQL and
+Redis exporters, a blackbox probe, and the Redis Streams event worker.
+Prometheus scrapes API request counts/latency, worker stream lag/pending
+age, ClickHouse's native metrics endpoint, and the exporters. Grafana's
+`Sec Oyaro Platform` dashboard and Prometheus alert rules are provisioned
+from the deployment bundle.
+
+Prometheus and Grafana are bound to `127.0.0.1` on VPS ports 9090 and 3000;
+do not expose them on the public interface. To access Grafana, create an
+SSH tunnel from your workstation:
+
+```bash
+ssh -L 3000:127.0.0.1:3000 YOUR_SSH_USER@YOUR_VPS_HOST
+```
+
+Then open `http://localhost:3000` and sign in with `admin` and the
+environment's Grafana password. The dashboard shows API p95 latency,
+request rate, service scrape health, ClickHouse query rate, Redis
+undelivered queue lag, and pending messages.
+
+Prometheus runs inside the VPS. It cannot provide an independent alert
+when the VPS or its network is unreachable. Create an external Better
+Stack uptime monitor for the public staging and production
+`https://<hostname>/healthz` endpoints. Configure a 30-second check
+interval, alert on the first failed check (or the shortest supported
+retry window), and add an SMS/phone-call escalation policy for your
+verified phone number. Configure a recovery notification too. Exact
+delivery time depends on Better Stack plan, probe location, and carrier;
+run a deliberate test outage and verify end-to-end phone delivery before
+relying on a two-minute target.
+
+For code-free secret rotation, edit the encrypted file with SOPS:
+
+```bash
+sops edit /opt/sec-oyaro/staging/.env.enc
+```
+
+Then recreate only the affected containers with the same Compose project,
+image tag, and decrypted env file. This restarts containers but does not
+rebuild or redeploy application code. The event-ingestion token can be
+rotated by changing `EVENT_INGEST_TOKEN` and recreating `api`; clients
+must then use the new token. For database passwords, first rotate the
+database role password in PostgreSQL/ClickHouse using a controlled
+overlap or maintenance procedure, then update the encrypted dotenv and
+recreate the API, worker, and corresponding exporter. Updating the
+PostgreSQL/ClickHouse container environment alone does not change an
+existing database user's password. Grafana's persisted administrator
+password may need an explicit Grafana CLI reset as well as an encrypted
+dotenv update.
 
 ## 7. Configure GitHub Actions deployments
 

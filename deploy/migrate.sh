@@ -12,16 +12,21 @@ case "$ENVIRONMENT" in
     ;;
   staging|production)
     ENV_DIR="${BASE_DIR}/${ENVIRONMENT}"
-    ENV_FILE="${ENV_DIR}/.env"
+    ENCRYPTED_ENV_FILE="${ENV_DIR}/.env.enc"
     COMPOSE_FILE="${BASE_DIR}/docker-compose.production.yml"
+    source "${BASE_DIR}/sops-env.sh"
 
-    for file in "$ENV_FILE" "$COMPOSE_FILE" \
+    for file in "$ENCRYPTED_ENV_FILE" "$COMPOSE_FILE" \
       "${BASE_DIR}/schema_postgres.sql" "${BASE_DIR}/schema_clickhouse.sql"; do
       if [[ ! -f "$file" ]]; then
         echo "Required migration file not found: $file" >&2
         exit 1
       fi
     done
+
+    decrypt_environment "$ENV_DIR"
+    ENV_FILE="$DECRYPTED_ENV_FILE"
+    trap cleanup_decrypted_environment EXIT
 
     COMPOSE=(
       docker compose
