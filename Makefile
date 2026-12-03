@@ -19,7 +19,7 @@ ps:
 	docker compose ps
 
 seed:
-	docker compose exec api python scripts/seed.py
+	docker compose exec api python -m scripts.seed
 
 migrate:
 	docker compose up -d --wait postgres clickhouse redis

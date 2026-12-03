@@ -7,6 +7,7 @@ IMAGE_TAG="${2:-}"
 
 BASE_DIR="/opt/sec-oyaro"
 COMPOSE_FILE="${BASE_DIR}/docker-compose.production.yml"
+source "${BASE_DIR}/sops-env.sh"
 
 case "$ENVIRONMENT" in
   staging|production) ;;
@@ -22,13 +23,13 @@ if [[ ! "$IMAGE_TAG" =~ ^[a-f0-9]{40}$ ]]; then
 fi
 
 ENV_DIR="${BASE_DIR}/${ENVIRONMENT}"
-ENV_FILE="${ENV_DIR}/.env"
+ENCRYPTED_ENV_FILE="${ENV_DIR}/.env.enc"
 STATE_DIR="${ENV_DIR}/state"
 LAST_TAG_FILE="${STATE_DIR}/last-deployed-tag"
 PREVIOUS_TAG_FILE="${STATE_DIR}/previous-image-tag"
 LOCK_FILE="${STATE_DIR}/deploy.lock"
 
-for file in "$COMPOSE_FILE" "$ENV_FILE"; do
+for file in "$COMPOSE_FILE" "$ENCRYPTED_ENV_FILE"; do
   if [[ ! -f "$file" ]]; then
     echo "Required file not found: $file" >&2
     exit 1
@@ -37,6 +38,9 @@ done
 
 mkdir -p "$STATE_DIR"
 chmod 700 "$STATE_DIR"
+decrypt_environment "$ENV_DIR"
+ENV_FILE="$DECRYPTED_ENV_FILE"
+trap cleanup_decrypted_environment EXIT
 
 exec 9>"$LOCK_FILE"
 if ! flock -n 9; then
@@ -116,7 +120,7 @@ fi
 
 if [[ "$ENVIRONMENT" == "staging" ]]; then
   if ! IMAGE_TAG="$IMAGE_TAG" "${COMPOSE[@]}" run --rm --no-deps api \
-    python scripts/seed.py; then
+    python -m scripts.seed; then
     echo "Staging demo data seeding failed. Application deployment cancelled." >&2
     exit 1
   fi

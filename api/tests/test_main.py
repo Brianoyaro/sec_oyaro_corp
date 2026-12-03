@@ -45,8 +45,15 @@ class ClickHouseClient:
 
 
 class RedisClient:
+    def __init__(self):
+        self.added = []
+
     def ping(self):
         return True
+
+    def xadd(self, stream, fields):
+        self.added.append((stream, fields))
+        return "1740000000000-0"
 
     def close(self):
         return None
@@ -103,3 +110,47 @@ def test_events_returns_clickhouse_rows(monkeypatch):
             "event_time": "2026-12-02T10:00:00+00:00",
         }
     ]
+
+
+def test_metrics_endpoint_exposes_http_metrics():
+    client.get("/")
+
+    response = client.get("/metrics")
+
+    assert response.status_code == 200
+    assert "http_requests_total" in response.text
+    assert main.HTTP_REQUESTS.labels("GET", "/", "200")._value.get() > 0
+
+
+def test_enqueue_event_requires_valid_bearer_token(monkeypatch):
+    monkeypatch.setenv("EVENT_INGEST_TOKEN", "test-token")
+    redis = RedisClient()
+    monkeypatch.setattr(main, "redis_client", lambda: redis)
+    event = {
+        "tenant_id": "b1c8b7b0-cf68-5f95-ae8a-50aef5dd8e31",
+        "host_id": "c1c8b7b0-cf68-5f95-ae8a-50aef5dd8e31",
+        "ts": "2026-12-02T10:00:00Z",
+        "source": "test",
+        "event_category": "authentication",
+        "event_action": "user.login",
+        "outcome": "success",
+    }
+
+    rejected = client.post("/api/events", json=event)
+    missing_scheme = client.post(
+        "/api/events",
+        json=event,
+        headers={"Authorization": "test-token"},
+    )
+    accepted = client.post(
+        "/api/events",
+        json=event,
+        headers={"Authorization": "Bearer test-token"},
+    )
+
+    assert rejected.status_code == 401
+    assert missing_scheme.status_code == 401
+    assert len(redis.added) == 1
+    assert redis.added[0][0] == "platform:events"
+    assert accepted.status_code == 202
+    assert accepted.json()["status"] == "queued"
