@@ -39,8 +39,11 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "Recent events" })).toBeTruthy();
     expect(screen.getByText("tenant-123")).toBeTruthy();
     expect(screen.getByText("user.signup")).toBeTruthy();
-    expect(fetchMock).toHaveBeenNthCalledWith(1, "http://localhost:8000/healthz");
-    expect(fetchMock).toHaveBeenNthCalledWith(2, "http://localhost:8000/api/events");
+    // expect(fetchMock).toHaveBeenNthCalledWith(1, "http://localhost:8000/healthz");
+    // expect(fetchMock).toHaveBeenNthCalledWith(2, "http://localhost:8000/api/events");
+
+    expect(fetchMock).toHaveBeenNthCalledWith(1, "/healthz");
+    expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/events");
   });
 
   it("shows disconnected status and the empty state when the health check fails", async () => {
