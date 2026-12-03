@@ -46,8 +46,10 @@ jobs:
         run: |
           scp -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes \
             deploy/deploy.sh deploy/migrate.sh deploy/rollback.sh deploy/sops-env.sh deploy/rotate-secrets.sh deploy/docker-compose.production.yml \
-            deploy/monitoring \
             docs/schema_postgres.sql docs/schema_clickhouse.sql \
+            "$VPS_USER@$VPS_HOST:/opt/sec-oyaro/"
+          scp -r -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes \
+            deploy/monitoring \
             "$VPS_USER@$VPS_HOST:/opt/sec-oyaro/"
 
       - name: Deploy staging image
