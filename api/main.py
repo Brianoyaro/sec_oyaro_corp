@@ -66,6 +66,7 @@ def metrics():
 
 @app.get("/healthz")
 def health():
+    # Todo: Add prometheus metrics for dependency health checks
     try:
         with postgres() as conn:
             conn.execute("SELECT 1")
