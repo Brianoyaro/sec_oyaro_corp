@@ -43,10 +43,12 @@ ENV_FILE="$DECRYPTED_ENV_FILE"
 trap cleanup_decrypted_environment EXIT
 
 exec 9>"$LOCK_FILE"
-if ! flock -n 9; then
-  echo "Another deployment is already running for $ENVIRONMENT." >&2
+echo "Waiting up to 10 minutes for the $ENVIRONMENT deployment lock..."
+if ! flock --wait 600 9; then
+  echo "Timed out waiting for the active $ENVIRONMENT deployment to finish." >&2
   exit 1
 fi
+echo "Deployment lock acquired for $ENVIRONMENT."
 
 UI_PORT="$(sed -n 's/^UI_PORT=//p' "$ENV_FILE" | tail -n 1)"
 if [[ ! "$UI_PORT" =~ ^[0-9]+$ ]]; then
