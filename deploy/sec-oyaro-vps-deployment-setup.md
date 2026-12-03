@@ -302,6 +302,8 @@ POSTGRES_PASSWORD=REPLACE_WITH_STAGING_POSTGRES_PASSWORD
 CLICKHOUSE_PASSWORD=REPLACE_WITH_STAGING_CLICKHOUSE_PASSWORD
 EVENT_INGEST_TOKEN=REPLACE_WITH_STAGING_INGEST_TOKEN
 GRAFANA_ADMIN_PASSWORD=REPLACE_WITH_STAGING_GRAFANA_PASSWORD
+POSTGRES_HOST_PORT=15432
+CLICKHOUSE_HTTP_HOST_PORT=18123
 ```
 
 ### 4.2 Production environment
@@ -322,6 +324,8 @@ POSTGRES_PASSWORD=REPLACE_WITH_PRODUCTION_POSTGRES_PASSWORD
 CLICKHOUSE_PASSWORD=REPLACE_WITH_PRODUCTION_CLICKHOUSE_PASSWORD
 EVENT_INGEST_TOKEN=REPLACE_WITH_PRODUCTION_INGEST_TOKEN
 GRAFANA_ADMIN_PASSWORD=REPLACE_WITH_PRODUCTION_GRAFANA_PASSWORD
+POSTGRES_HOST_PORT=25432
+CLICKHOUSE_HTTP_HOST_PORT=28123
 ```
 
 ### 4.3 Generate strong, unique secrets
@@ -509,6 +513,83 @@ PostgreSQL/ClickHouse container environment alone does not change an
 existing database user's password. Grafana's persisted administrator
 password may need an explicit Grafana CLI reset as well as an encrypted
 dotenv update.
+
+### Connect desktop database tools over SSH
+
+The PostgreSQL and ClickHouse container sections in
+`docker-compose.production.yml` publish their client ports only on the
+VPS loopback interface. The staging and production mappings use separate
+host ports so both environments can run at once. Set the following values
+in each environment's encrypted dotenv file (the examples in section 4
+include them):
+
+| Environment | `POSTGRES_HOST_PORT` | `CLICKHOUSE_HTTP_HOST_PORT` |
+| ----------- | -------------------: | --------------------------: |
+| Staging     |              `15432` |                     `18123` |
+| Production  |              `25432` |                     `28123` |
+
+If you already created `.env.enc`, update it on the VPS with SOPS:
+
+```bash
+SOPS_AGE_KEY_FILE=/etc/sops/age/keys.txt \
+  sops edit /opt/sec-oyaro/staging/.env.enc
+```
+
+For production, edit `/opt/sec-oyaro/production/.env.enc`. Do not add host
+firewall rules or change these Compose bindings to `0.0.0.0`: remote
+database access should go through SSH, not directly over the public
+internet. The encrypted values alone do not open the ports: run the
+normal deployment workflow so it copies the updated Compose file and
+recreates the PostgreSQL and ClickHouse containers with these
+loopback-only mappings. No database data is removed; named volumes are
+preserved.
+
+On your workstation, open a tunnel for the environment you want to view
+and leave the command running. Replace the SSH user and host with your
+VPS connection details.
+
+Staging:
+
+```bash
+ssh -N \
+  -L 15432:127.0.0.1:15432 \
+  -L 18123:127.0.0.1:18123 \
+  YOUR_SSH_USER@YOUR_VPS_HOST
+```
+
+Production:
+
+```bash
+ssh -N \
+  -L 25432:127.0.0.1:25432 \
+  -L 28123:127.0.0.1:28123 \
+  YOUR_SSH_USER@YOUR_VPS_HOST
+```
+
+You can use these mappings in desktop clients:
+
+- **pgAdmin 4:** Register a server and set **Host name/address** to
+  `127.0.0.1`, **Port** to the staging `15432` or production `25432`,
+  **Maintenance database** to `platform`, and **Username** to `platform`.
+  Enter the matching PostgreSQL password from your approved password
+  manager. Keep SSL at `Prefer` or `Disable` unless PostgreSQL TLS is
+  configured; SSH encrypts the tunnel.
+- **ClickHouse GUI:** DBeaver Community supports ClickHouse. Create a
+  ClickHouse connection using host `127.0.0.1`, HTTP port `18123`
+  (staging) or `28123` (production), database `sec`, user `platform`,
+  and that environment's ClickHouse password. Use the HTTP protocol.
+  The `sec.events` table should then be available in the navigator.
+- **Built-in ClickHouse web UI:** If enabled by the installed ClickHouse
+  image, open `http://127.0.0.1:18123/play` for staging or
+  `http://127.0.0.1:28123/play` for production while the tunnel is open,
+  then authenticate as `platform`. DBeaver is the fallback if `/play`
+  is unavailable.
+
+The PostgreSQL image uses its normal `5432` container port, and the
+ClickHouse server image's HTTP interface uses `8123`; Compose maps those
+container ports to the loopback-only host ports above. The ClickHouse
+native TCP port `9000` is intentionally not published. Close the SSH
+tunnel when finished.
 
 ## 7. Configure GitHub Actions deployments
 

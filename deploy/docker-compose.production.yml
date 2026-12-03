@@ -6,6 +6,9 @@ services:
       POSTGRES_DB: platform
       POSTGRES_USER: platform
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Required}
+    # Bind to VPS loopback only; reach PostgreSQL from desktop clients over SSH.
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:?Required}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./schema_postgres.sql:/migrations/schema_postgres.sql:ro
@@ -25,6 +28,9 @@ services:
       CLICKHOUSE_USER: platform
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Required}
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    # HTTP interface is loopback-only for SSH-tunneled GUI access.
+    ports:
+      - "127.0.0.1:${CLICKHOUSE_HTTP_HOST_PORT:?Required}:8123"
     volumes:
       - clickhouse_data:/var/lib/clickhouse
       - ./schema_clickhouse.sql:/migrations/schema_clickhouse.sql:ro
