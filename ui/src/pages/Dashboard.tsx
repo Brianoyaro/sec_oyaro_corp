@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { LoginPage, SignupPage, VerifyEmailPage } from "./AuthPages";
 
 const API = import.meta.env.VITE_API_URL ?? "";
 
@@ -9,15 +8,7 @@ type Event = {
   event_time: string;
 };
 
-export default function App() {
-  if (window.location.pathname === "/signup") return <SignupPage />;
-  if (window.location.pathname === "/verify") return <VerifyEmailPage />;
-  if (window.location.pathname === "/login") return <LoginPage />;
-
-  return <Dashboard />;
-}
-
-function Dashboard() {
+export function Dashboard() {
   const [events, setEvents] = useState<Event[]>([]);
   const [status, setStatus] = useState("Checking API...");
 

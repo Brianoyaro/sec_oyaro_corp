@@ -1,11 +1,12 @@
 /** @vitest-environment jsdom */
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import App from "./App";
+import App from "../pages/App";
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  window.history.replaceState({}, "", "/");
 });
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -72,5 +73,13 @@ describe("App", () => {
     await waitFor(() => {
       expect(screen.getByText("No events found. Run make seed to load demo data.")).toBeTruthy();
     });
+  });
+
+  it("uses the signup route instead of rendering the dashboard", () => {
+    window.history.replaceState({}, "", "/signup");
+
+    render(<App />);
+
+    expect(screen.getByRole("heading", { name: "Create your account" })).toBeTruthy();
   });
 });

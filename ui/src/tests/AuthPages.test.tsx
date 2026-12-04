@@ -1,12 +1,15 @@
 /** @vitest-environment jsdom */
+import type { ReactNode } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { LoginPage, SignupPage, VerifyEmailPage } from "./AuthPages";
+import { LoginPage } from "../pages/LoginPage";
+import { SignupPage } from "../pages/SignupPage";
+import { VerifyEmailPage } from "../pages/VerifyEmailPage";
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  window.history.replaceState({}, "", "/");
 });
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -16,13 +19,17 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
+function renderWithRouter(ui: ReactNode, initialEntries = ["/"]) {
+  return render(<MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>);
+}
+
 describe("signup", () => {
   it("validates fields and submits an account request", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValue(jsonResponse({ status: "verification_required" }, 201));
     vi.stubGlobal("fetch", fetchMock);
-    render(<SignupPage />);
+    renderWithRouter(<SignupPage />);
 
     fireEvent.change(screen.getByLabelText("Organization name"), {
       target: { value: "Oyaro Labs" },
@@ -68,7 +75,7 @@ describe("signup", () => {
           jsonResponse({ detail: "Disposable email addresses are not allowed" }, 422),
         ),
     );
-    render(<SignupPage />);
+    renderWithRouter(<SignupPage />);
     fireEvent.change(screen.getByLabelText("Organization name"), {
       target: { value: "Oyaro Labs" },
     });
@@ -86,13 +93,13 @@ describe("signup", () => {
 
 describe("email verification", () => {
   it("submits the token from the verification link", async () => {
-    window.history.replaceState({}, "", "/verify?token=verification-token");
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ status: "verified" }));
     vi.stubGlobal("fetch", fetchMock);
-    render(<VerifyEmailPage />);
+    renderWithRouter(<VerifyEmailPage />, ["/verify?token=verification-token"]);
 
     await screen.findByRole("link", { name: "Continue to sign in" });
     expect(screen.getByRole("status").textContent).toContain("Your email is verified");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/auth/verify",
       expect.objectContaining({
@@ -104,7 +111,6 @@ describe("email verification", () => {
   });
 
   it("shows a clear error for an expired verification link", async () => {
-    window.history.replaceState({}, "", "/verify?token=expired-token");
     vi.stubGlobal(
       "fetch",
       vi
@@ -113,7 +119,7 @@ describe("email verification", () => {
           jsonResponse({ detail: "Verification link is invalid or expired" }, 400),
         ),
     );
-    render(<VerifyEmailPage />);
+    renderWithRouter(<VerifyEmailPage />, ["/verify?token=expired-token"]);
 
     expect((await screen.findByRole("alert")).textContent).toContain("invalid or expired");
   });
@@ -127,7 +133,7 @@ describe("login", () => {
         .fn()
         .mockResolvedValue(jsonResponse({ detail: "Verify your email before signing in" }, 403)),
     );
-    render(<LoginPage />);
+    renderWithRouter(<LoginPage />);
     fireEvent.change(screen.getByLabelText("Email"), {
       target: { value: "owner@example.com" },
     });

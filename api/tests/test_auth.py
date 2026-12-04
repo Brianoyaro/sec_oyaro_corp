@@ -28,12 +28,16 @@ class AuthConnection:
         self,
         *,
         token_user_id=None,
+        token_used_at=None,
+        email_verified_at=None,
         login_row=None,
         duplicate_email=False,
         owner_membership=True,
     ):
         self.statements = []
         self.token_user_id = token_user_id
+        self.token_used_at = token_used_at
+        self.email_verified_at = email_verified_at
         self.login_row = login_row
         self.duplicate_email = duplicate_email
         self.owner_membership = owner_membership
@@ -52,8 +56,10 @@ class AuthConnection:
             from psycopg.errors import UniqueViolation
 
             raise UniqueViolation("duplicate email")
-        if "RETURNING user_id" in query:
-            return Cursor((self.token_user_id,) if self.token_user_id else None)
+        if "FROM email_verification_tokens AS token" in query:
+            if self.token_user_id is None:
+                return Cursor()
+            return Cursor((self.token_user_id, self.token_used_at, self.email_verified_at))
         if "SELECT u.id, u.password_hash" in query:
             return Cursor(self.login_row)
         if "SELECT 1 FROM memberships" in query:
@@ -269,10 +275,41 @@ def test_verify_email_only_uses_unexpired_unused_tokens(monkeypatch):
 
     assert response.status_code == 200
     assert response.json() == {"status": "verified"}
-    update_token_sql, update_token_params = connection.statements[0]
-    assert "used_at IS NULL" in update_token_sql
-    assert "expires_at > now()" in update_token_sql
-    assert update_token_params == (auth.hash_token(token),)
+    select_token_sql, select_token_params = connection.statements[0]
+    assert "expires_at > now()" in select_token_sql
+    assert "FOR UPDATE OF token, users" in select_token_sql
+    assert select_token_params == (auth.hash_token(token),)
+    assert any("UPDATE users SET email_verified_at" in sql for sql, _ in connection.statements)
+
+
+def test_verify_email_is_idempotent_for_a_previously_verified_token(monkeypatch):
+    connection = AuthConnection(
+        token_user_id="user-id",
+        token_used_at=datetime.now(UTC),
+        email_verified_at=datetime.now(UTC),
+    )
+    monkeypatch.setattr(auth_routes, "postgres", lambda: connection)
+
+    response = client.post(
+        "/api/auth/verify",
+        json={"token": auth.create_verification_token()},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "verified"}
+    assert not any("UPDATE users SET email_verified_at" in sql for sql, _ in connection.statements)
+
+
+def test_verify_email_rejects_used_token_if_user_is_not_verified(monkeypatch):
+    connection = AuthConnection(token_user_id="user-id", token_used_at=datetime.now(UTC))
+    monkeypatch.setattr(auth_routes, "postgres", lambda: connection)
+
+    response = client.post(
+        "/api/auth/verify",
+        json={"token": auth.create_verification_token()},
+    )
+
+    assert response.status_code == 400
 
 
 def test_verify_email_rejects_invalid_or_expired_token(monkeypatch):

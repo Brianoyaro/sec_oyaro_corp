@@ -98,12 +98,12 @@ def verify_email(payload: VerifyEmailRequest):
     with postgres() as conn:
         cursor = conn.execute(
             """
-            UPDATE email_verification_tokens
-            SET used_at = now()
-            WHERE token_hash = %s
-              AND used_at IS NULL
-              AND expires_at > now()
-            RETURNING user_id
+            SELECT token.user_id, token.used_at, users.email_verified_at
+            FROM email_verification_tokens AS token
+            JOIN users ON users.id = token.user_id
+            WHERE token.token_hash = %s
+              AND token.expires_at > now()
+            FOR UPDATE OF token, users
             """,
             (hash_token(payload.token),),
         )
@@ -111,10 +111,14 @@ def verify_email(payload: VerifyEmailRequest):
         if token_row is None:
             raise HTTPException(status_code=400, detail="Verification link is invalid or expired")
 
-        conn.execute(
-            "UPDATE users SET email_verified_at = now() WHERE id = %s",
-            (token_row[0],),
-        )
+        if token_row[1] is not None and token_row[2] is None:
+            raise HTTPException(status_code=400, detail="Verification link is invalid or expired")
+
+        if token_row[2] is None:
+            conn.execute(
+                "UPDATE users SET email_verified_at = now() WHERE id = %s",
+                (token_row[0],),
+            )
         conn.execute(
             """
             UPDATE email_verification_tokens
