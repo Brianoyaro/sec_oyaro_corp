@@ -28,7 +28,7 @@ export default function App() {
   }, []);
 
   return (
-    <main style={{ fontFamily: "Arial", padding: 32 }}>
+    <main className="font-sans p-8">
       <h1>Platform Dashboard</h1>
       <p>
         API status: <strong>{status}</strong>
