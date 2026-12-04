@@ -9,12 +9,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
-from authentication import CurrentSession
-from config import EVENT_STREAM, clickhouse, postgres, redis_client, setting
+from api.utils.authentication import CurrentSession
+from api.utils.config import EVENT_STREAM, clickhouse, postgres, redis_client, setting
 from event_schema import EventInput
-from metrics import HTTP_REQUEST_DURATION, HTTP_REQUESTS
+from api.utils.metrics import HTTP_REQUEST_DURATION, HTTP_REQUESTS
 from routers.auth import router as auth_router
-from structured_logging import configure_logging
+from api.services.structured_logging import configure_logging
 
 configure_logging("platform-api")
 logger = logging.getLogger("platform-api")

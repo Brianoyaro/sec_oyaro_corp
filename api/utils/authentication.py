@@ -5,8 +5,8 @@ from uuid import UUID
 
 from fastapi import Cookie, Depends, HTTPException
 
-from auth import hash_token
-from config import postgres
+from api.utils.auth import hash_token
+from api.utils.config import postgres
 
 SESSION_COOKIE_NAME = "sec_oyaro_session"
 

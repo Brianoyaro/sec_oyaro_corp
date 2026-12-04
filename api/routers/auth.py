@@ -19,12 +19,12 @@ from auth import (
     send_verification_email,
     verify_password,
 )
-from authentication import (
+from api.utils.authentication import (
     SESSION_COOKIE_NAME,
     CurrentSession,
     auth_cookie_secure,
 )
-from config import postgres
+from api.utils.config import postgres
 
 logger = logging.getLogger("platform-api")
 router = APIRouter(prefix="/api/auth", tags=["auth"])

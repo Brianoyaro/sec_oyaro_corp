@@ -1,7 +1,7 @@
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from config import clickhouse, postgres
+from api.utils.config import clickhouse, postgres
 
 tenant_id = uuid.uuid5(uuid.NAMESPACE_DNS, "sec-oyaro.demo-tenant-001")
 host_id = uuid.uuid5(tenant_id, "demo-host")
