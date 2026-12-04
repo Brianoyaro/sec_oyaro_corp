@@ -1,0 +1,11 @@
+[Unit]
+Description=Nightly Sec Oyaro %i database backup timer
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+RandomizedDelaySec=15m
+Persistent=true
+Unit=sec-oyaro-backup@%i.service
+
+[Install]
+WantedBy=timers.target

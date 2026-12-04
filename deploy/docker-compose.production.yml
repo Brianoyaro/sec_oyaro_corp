@@ -33,8 +33,10 @@ services:
       - "127.0.0.1:${CLICKHOUSE_HTTP_HOST_PORT:?Required}:8123"
     volumes:
       - clickhouse_data:/var/lib/clickhouse
+      - clickhouse_backup_work:/var/lib/clickhouse/backups
       - ./schema_clickhouse.sql:/migrations/schema_clickhouse.sql:ro
       - ./monitoring/clickhouse/prometheus.xml:/etc/clickhouse-server/config.d/prometheus.xml:ro
+      - ./monitoring/clickhouse/backup-disk.xml:/etc/clickhouse-server/config.d/backup-disk.xml:ro
     expose:
       - "9363"
     healthcheck:
@@ -226,6 +228,7 @@ services:
 volumes:
   postgres_data:
   clickhouse_data:
+  clickhouse_backup_work:
   redis_data:
   prometheus_data:
   grafana_data:

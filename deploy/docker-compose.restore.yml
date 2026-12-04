@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: platform
+      POSTGRES_USER: platform
+      POSTGRES_PASSWORD: ${RESTORE_PASSWORD:?Required}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U platform -d platform"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - restore_postgres_data:/var/lib/postgresql/data
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    environment:
+      CLICKHOUSE_DB: platform
+      CLICKHOUSE_USER: platform
+      CLICKHOUSE_PASSWORD: ${RESTORE_PASSWORD:?Required}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - restore_clickhouse_data:/var/lib/clickhouse
+      - ${CLICKHOUSE_RESTORE_DIR:?Required}:/var/lib/clickhouse/backups:ro
+      - ./monitoring/clickhouse/backup-disk.xml:/etc/clickhouse-server/config.d/backup-disk.xml:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'clickhouse-client --user platform --password "$${CLICKHOUSE_PASSWORD}" --query "SELECT 1"'
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  restore_postgres_data:
+  restore_clickhouse_data:

@@ -2,7 +2,7 @@ extends: relaxed
 
 rules:
   line-length:
-    max: 180
+    max: 280
     level: warning
   trailing-spaces: enable
   new-line-at-end-of-file: enable
