@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
+from authentication import CurrentSession
 from config import EVENT_STREAM, clickhouse, postgres, redis_client, setting
 from event_schema import EventInput
 from metrics import HTTP_REQUEST_DURATION, HTTP_REQUESTS
@@ -89,13 +90,22 @@ def root():
 
 
 @fastapi_app.get("/api/events")
-def events():
+def events(session: CurrentSession):
     try:
         ch = clickhouse()
-        result = ch.query(
-            "SELECT tenant_id, event_action, ts FROM sec.events ORDER BY ts DESC LIMIT 100"
-        )
-        ch.close()
+        try:
+            result = ch.query(
+                """
+                SELECT tenant_id, event_action, ts
+                FROM sec.events
+                WHERE tenant_id = {tenant_id:UUID}
+                ORDER BY ts DESC
+                LIMIT 100
+                """,
+                parameters={"tenant_id": str(session.tenant_id)},
+            )
+        finally:
+            ch.close()
 
         return [
             {

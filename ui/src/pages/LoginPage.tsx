@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AuthLayout } from "../components/auth/AuthLayout";
 import { Feedback } from "../components/auth/Feedback";
 import { Field } from "../components/auth/Field";
@@ -8,6 +8,7 @@ import { useLogin } from "../hooks/useAuth";
 import { loginSchema } from "../schemas/auth";
 
 export function LoginPage() {
+  const navigate = useNavigate();
   const [validationError, setValidationError] = useState("");
   const { error, success, isSubmitting, clearFeedback, submitLogin } = useLogin();
 
@@ -26,7 +27,9 @@ export function LoginPage() {
       return;
     }
 
-    await submitLogin(validation.data);
+    if (await submitLogin(validation.data)) {
+      navigate("/", { replace: true });
+    }
   }
 
   return (

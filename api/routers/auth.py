@@ -1,11 +1,10 @@
 import logging
-import os
 import re
 import unicodedata
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, Cookie, HTTPException, Response
 from psycopg.errors import UniqueViolation
 
 from auth import (
@@ -19,6 +18,11 @@ from auth import (
     is_disposable_email,
     send_verification_email,
     verify_password,
+)
+from authentication import (
+    SESSION_COOKIE_NAME,
+    CurrentSession,
+    auth_cookie_secure,
 )
 from config import postgres
 
@@ -131,12 +135,20 @@ def verify_email(payload: VerifyEmailRequest):
     return {"status": "verified"}
 
 
+@router.get("/session")
+def current_session(session: CurrentSession):
+    return {
+        "status": "authenticated",
+        "tenant": {"id": str(session.tenant_id), "name": session.tenant_name},
+    }
+
+
 @router.post("/login")
 def login(payload: LoginRequest, response: Response):
     with postgres() as conn:
         cursor = conn.execute(
             """
-            SELECT u.id, u.password_hash, u.email_verified_at, u.status, t.id, t.name
+            SELECT u.id, u.password_hash, u.email_verified_at, u.status, t.id, t.name, t.status
             FROM users u
             LEFT JOIN tenants t ON t.id = u.default_tenant_id
             WHERE u.email = %s
@@ -153,6 +165,8 @@ def login(payload: LoginRequest, response: Response):
             raise HTTPException(status_code=403, detail="This account is unavailable")
         if user_row[4] is None:
             raise HTTPException(status_code=403, detail="This account has no organization")
+        if user_row[6] != "active":
+            raise HTTPException(status_code=403, detail="This organization is unavailable")
 
         conn.execute(
             "SELECT set_config('app.tenant_id', %s, true)",
@@ -182,10 +196,10 @@ def login(payload: LoginRequest, response: Response):
         )
 
     response.set_cookie(
-        key="sec_oyaro_session",
+        key=SESSION_COOKIE_NAME,
         value=session_token,
         httponly=True,
-        secure=os.getenv("AUTH_COOKIE_SECURE", "true").lower() == "true",
+        secure=auth_cookie_secure(),
         samesite="lax",
         max_age=12 * 60 * 60,
         path="/",
@@ -194,3 +208,29 @@ def login(payload: LoginRequest, response: Response):
         "status": "authenticated",
         "tenant": {"id": str(user_row[4]), "name": user_row[5]},
     }
+
+
+@router.post("/logout")
+def logout(
+    response: Response,
+    session_token: str | None = Cookie(default=None, alias=SESSION_COOKIE_NAME),
+):
+    if session_token and len(session_token) <= 128:
+        with postgres() as conn:
+            conn.execute(
+                """
+                UPDATE auth_sessions
+                SET revoked_at = now()
+                WHERE token_hash = %s AND revoked_at IS NULL
+                """,
+                (hash_token(session_token),),
+            )
+
+    response.delete_cookie(
+        key=SESSION_COOKIE_NAME,
+        path="/",
+        secure=auth_cookie_secure(),
+        httponly=True,
+        samesite="lax",
+    )
+    return {"status": "signed_out"}

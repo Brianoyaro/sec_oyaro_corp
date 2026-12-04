@@ -2,6 +2,7 @@ import importlib
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -10,6 +11,7 @@ from pydantic import ValidationError
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 auth = importlib.import_module("auth")
+authentication = importlib.import_module("authentication")
 main = importlib.import_module("main")
 auth_routes = importlib.import_module("routers.auth")
 client = TestClient(main.app)
@@ -30,6 +32,8 @@ class AuthConnection:
         token_user_id=None,
         token_used_at=None,
         email_verified_at=None,
+        session_row=None,
+        membership_role="owner",
         login_row=None,
         duplicate_email=False,
         owner_membership=True,
@@ -38,6 +42,8 @@ class AuthConnection:
         self.token_user_id = token_user_id
         self.token_used_at = token_used_at
         self.email_verified_at = email_verified_at
+        self.session_row = session_row
+        self.membership_role = membership_role
         self.login_row = login_row
         self.duplicate_email = duplicate_email
         self.owner_membership = owner_membership
@@ -60,6 +66,10 @@ class AuthConnection:
             if self.token_user_id is None:
                 return Cursor()
             return Cursor((self.token_user_id, self.token_used_at, self.email_verified_at))
+        if "FROM auth_sessions AS sessions" in query:
+            return Cursor(self.session_row)
+        if "SELECT role FROM memberships" in query:
+            return Cursor((self.membership_role,) if self.membership_role else None)
         if "SELECT u.id, u.password_hash" in query:
             return Cursor(self.login_row)
         if "SELECT 1 FROM memberships" in query:
@@ -329,6 +339,7 @@ def test_login_is_blocked_until_owner_email_is_verified(monkeypatch):
             "active",
             "tenant-id",
             "Oyaro",
+            "active",
         )
     )
     monkeypatch.setattr(auth_routes, "postgres", lambda: connection)
@@ -357,9 +368,11 @@ def test_login_creates_hashed_session_for_verified_user(monkeypatch):
             "active",
             "tenant-id",
             "Oyaro",
+            "active",
         )
     )
     monkeypatch.setattr(auth_routes, "postgres", lambda: connection)
+    monkeypatch.setenv("AUTH_COOKIE_SECURE", "true")
 
     response = client.post(
         "/api/auth/login",
@@ -372,6 +385,11 @@ def test_login_creates_hashed_session_for_verified_user(monkeypatch):
     assert response.status_code == 200
     assert response.json()["tenant"] == {"id": "tenant-id", "name": "Oyaro"}
     assert response.cookies.get("sec_oyaro_session")
+    set_cookie = response.headers["set-cookie"]
+    assert "httponly" in set_cookie.lower()
+    assert "secure" in set_cookie.lower()
+    assert "samesite=lax" in set_cookie.lower()
+    assert "max-age=43200" in set_cookie.lower()
     session_sql, session_params = connection.statements[-1]
     assert "INSERT INTO auth_sessions" in session_sql
     assert session_params[0] == auth.hash_token(response.cookies["sec_oyaro_session"])
@@ -386,6 +404,7 @@ def test_login_requires_an_owner_membership_in_the_default_tenant(monkeypatch):
             "active",
             "tenant-id",
             "Oyaro",
+            "active",
         ),
         owner_membership=False,
     )
@@ -404,3 +423,81 @@ def test_login_requires_an_owner_membership_in_the_default_tenant(monkeypatch):
     assert not any(
         "INSERT INTO auth_sessions" in statement for statement, _ in connection.statements
     )
+
+
+def test_session_endpoint_validates_cookie_and_returns_current_tenant(monkeypatch):
+    user_id = uuid4()
+    tenant_id = uuid4()
+    token = auth.create_verification_token()
+    connection = AuthConnection(session_row=(user_id, tenant_id, "Oyaro Labs", "owner@example.com"))
+    monkeypatch.setattr(authentication, "postgres", lambda: connection)
+    client.cookies.clear()
+    client.cookies.set(authentication.SESSION_COOKIE_NAME, token)
+
+    response = client.get("/api/auth/session")
+    client.cookies.clear()
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "authenticated",
+        "tenant": {"id": str(tenant_id), "name": "Oyaro Labs"},
+    }
+    session_sql, session_params = connection.statements[0]
+    assert "sessions.expires_at > now()" in session_sql
+    assert "sessions.revoked_at IS NULL" in session_sql
+    assert "users.status = 'active'" in session_sql
+    assert session_params == (auth.hash_token(token),)
+    tenant_context_sql, tenant_context_params = connection.statements[1]
+    assert "set_config('app.tenant_id'" in tenant_context_sql
+    assert tenant_context_params == (str(tenant_id),)
+    membership_sql, membership_params = connection.statements[2]
+    assert "SELECT role FROM memberships" in membership_sql
+    assert membership_params == (user_id, tenant_id)
+
+
+def test_session_endpoint_rejects_missing_or_unrecognized_cookie(monkeypatch):
+    monkeypatch.setattr(authentication, "postgres", lambda: AuthConnection())
+    client.cookies.clear()
+
+    missing_cookie = client.get("/api/auth/session")
+    client.cookies.set(authentication.SESSION_COOKIE_NAME, auth.create_verification_token())
+    unknown_cookie = client.get("/api/auth/session")
+    client.cookies.clear()
+
+    assert missing_cookie.status_code == 401
+    assert unknown_cookie.status_code == 401
+
+
+def test_session_endpoint_rejects_user_without_membership(monkeypatch):
+    connection = AuthConnection(
+        session_row=(uuid4(), uuid4(), "Oyaro Labs", "owner@example.com"),
+        membership_role=None,
+    )
+    token = auth.create_verification_token()
+    monkeypatch.setattr(authentication, "postgres", lambda: connection)
+    client.cookies.clear()
+    client.cookies.set(authentication.SESSION_COOKIE_NAME, token)
+
+    response = client.get("/api/auth/session")
+    client.cookies.clear()
+
+    assert response.status_code == 401
+
+
+def test_logout_revokes_session_and_deletes_cookie(monkeypatch):
+    connection = AuthConnection()
+    token = auth.create_verification_token()
+    monkeypatch.setattr(auth_routes, "postgres", lambda: connection)
+    monkeypatch.setenv("AUTH_COOKIE_SECURE", "false")
+    client.cookies.clear()
+    client.cookies.set(authentication.SESSION_COOKIE_NAME, token)
+
+    response = client.post("/api/auth/logout")
+    client.cookies.clear()
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "signed_out"}
+    logout_sql, logout_params = connection.statements[0]
+    assert "UPDATE auth_sessions" in logout_sql
+    assert logout_params == (auth.hash_token(token),)
+    assert "max-age=0" in response.headers["set-cookie"].lower()
