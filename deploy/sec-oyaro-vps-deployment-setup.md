@@ -301,6 +301,33 @@ decrypted file exists only temporarily during deployment; the VPS age
 private key must remain outside the repository and readable only by the
 deployment account.
 
+### Create Better Stack heartbeat monitors
+
+The `STAGING_TOKEN` and `PRODUCTION_TOKEN` values in the examples below
+are placeholders, not tokens to generate yourself. Better Stack creates a
+different heartbeat URL for each monitor:
+
+1. Sign in to [Better Stack](https://uptime.betterstack.com/).
+2. Open **Heartbeats** in Better Stack Uptime and choose **Create
+   heartbeat**.
+3. Create a staging monitor, for example `Sec Oyaro staging backup`.
+   Set its expected check-in interval to 30 hours; the backup runs nightly
+   with up to 15 minutes of random delay.
+4. Save the monitor and copy its heartbeat URL. It has this form:
+
+   ```text
+   https://uptime.betterstack.com/api/v1/heartbeat/<monitor-token>
+   ```
+
+5. Repeat to create a separate production monitor and copy its URL. Keep
+   both URLs private: anyone with a URL can send check-ins to its monitor.
+
+Put each copied URL in the matching environment file below, replacing the
+entire example URL (including `STAGING_TOKEN` or `PRODUCTION_TOKEN`).
+These URLs are credentials; they will be protected in the SOPS-encrypted
+`.env.enc` files. Configure failure and recovery notifications for both
+monitors, including your desired phone/SMS escalation.
+
 ### 4.1 Staging environment
 
 Create a temporary staging dotenv file on a trusted workstation:
@@ -706,14 +733,12 @@ the last 7 daily, 5 weekly, and 12 monthly snapshots per environment.
 Better Stack heartbeat's `/fail` endpoint; without that call, a missed
 heartbeat also alerts.
 
-Create one Better Stack heartbeat monitor per environment, with a
-30-hour expected interval (the jobs run nightly with up to 15 minutes
-random delay). Configure phone/SMS escalation and recovery notices.
-Run a deliberate test failure and verify the phone alert. A heartbeat
-monitor is external to the VPS, so it can also alert when the VPS is
-unreachable. For BorgBase, also enable its repository-level missed-backup
-alert; this can detect a backup that silently stops running even if the
-client cannot send its Better Stack failure notification.
+After installing the timers, run a deliberate test failure and verify the
+phone alert for each monitor. A heartbeat monitor is external to the VPS,
+so it can also alert when the VPS is unreachable. For BorgBase, also enable
+its repository-level missed-backup alert; this can detect a backup that
+silently stops running even if the client cannot send its Better Stack
+failure notification.
 
 Install the included systemd service and timer on the VPS. Change
 `User=sec-oyaro` in the service file to the actual deployment account if
