@@ -90,10 +90,11 @@ run_postgres_migration() {
     echo "PostgreSQL baseline migration already applied."
   fi
 
-  local migration version
-  for migration in /migrations/sql/*.sql; do
+  local migration migration_file version
+  for migration in "${MIGRATION_DIR}"/*.sql; do
     [[ -f "$migration" ]] || continue
-    version="$(basename "$migration" .sql)"
+    migration_file="$(basename "$migration")"
+    version="${migration_file%.sql}"
     if [[ ! "$version" =~ ^[0-9]{3}_[a-z0-9_]+$ ]]; then
       echo "Invalid PostgreSQL migration filename: $migration" >&2
       return 1
@@ -111,7 +112,7 @@ run_postgres_migration() {
     fi
 
     {
-      printf '\\i %s\n' "$migration"
+      printf '\\i /migrations/sql/%s\n' "$migration_file"
       printf "INSERT INTO public.schema_migrations (version) VALUES ('%s');\n" "$version"
     } | "${COMPOSE[@]}" exec -T postgres psql \
       -X -v ON_ERROR_STOP=1 --single-transaction -U platform -d platform

@@ -75,6 +75,7 @@ services:
       PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:5173}
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
       DISPOSABLE_EMAIL_DOMAINS: ${DISPOSABLE_EMAIL_DOMAINS:-}
+      UI_ORIGIN: ${UI_ORIGIN:-}
     ports:
       - "8000:8000"
     depends_on:

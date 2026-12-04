@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 auth = importlib.import_module("auth")
 main = importlib.import_module("main")
+auth_routes = importlib.import_module("routers.auth")
 client = TestClient(main.app)
 
 
@@ -162,9 +163,9 @@ def test_password_hash_is_salted_and_verifies_without_storing_plaintext():
 def test_signup_creates_free_tenant_owner_and_hashed_expiring_email_token(monkeypatch):
     connection = AuthConnection()
     sent = []
-    monkeypatch.setattr(main, "postgres", lambda: connection)
+    monkeypatch.setattr(auth_routes, "postgres", lambda: connection)
     monkeypatch.setattr(
-        main, "send_verification_email", lambda email, token: sent.append((email, token))
+        auth_routes, "send_verification_email", lambda email, token: sent.append((email, token))
     )
 
     response = client.post(
@@ -201,8 +202,10 @@ def test_signup_creates_free_tenant_owner_and_hashed_expiring_email_token(monkey
 
 
 def test_signup_rejects_disposable_domain_before_database_access(monkeypatch):
-    monkeypatch.setattr(main, "postgres", lambda: pytest.fail("database must not be accessed"))
-    monkeypatch.setattr(main, "send_verification_email", lambda *_: None)
+    monkeypatch.setattr(
+        auth_routes, "postgres", lambda: pytest.fail("database must not be accessed")
+    )
+    monkeypatch.setattr(auth_routes, "send_verification_email", lambda *_: None)
 
     response = client.post(
         "/api/auth/signup",
@@ -219,8 +222,8 @@ def test_signup_rejects_disposable_domain_before_database_access(monkeypatch):
 
 def test_signup_rejects_duplicate_email(monkeypatch):
     connection = AuthConnection(duplicate_email=True)
-    monkeypatch.setattr(main, "postgres", lambda: connection)
-    monkeypatch.setattr(main, "send_verification_email", lambda *_: None)
+    monkeypatch.setattr(auth_routes, "postgres", lambda: connection)
+    monkeypatch.setattr(auth_routes, "send_verification_email", lambda *_: None)
 
     response = client.post(
         "/api/auth/signup",
@@ -237,9 +240,9 @@ def test_signup_rejects_duplicate_email(monkeypatch):
 
 def test_signup_rolls_back_if_verification_email_cannot_be_sent(monkeypatch):
     connection = AuthConnection()
-    monkeypatch.setattr(main, "postgres", lambda: connection)
+    monkeypatch.setattr(auth_routes, "postgres", lambda: connection)
     monkeypatch.setattr(
-        main,
+        auth_routes,
         "send_verification_email",
         lambda *_: (_ for _ in ()).throw(auth.EmailDeliveryError("SMTP unavailable")),
     )
@@ -259,7 +262,7 @@ def test_signup_rolls_back_if_verification_email_cannot_be_sent(monkeypatch):
 
 def test_verify_email_only_uses_unexpired_unused_tokens(monkeypatch):
     connection = AuthConnection(token_user_id="user-id")
-    monkeypatch.setattr(main, "postgres", lambda: connection)
+    monkeypatch.setattr(auth_routes, "postgres", lambda: connection)
     token = auth.create_verification_token()
 
     response = client.post("/api/auth/verify", json={"token": token})
@@ -273,7 +276,7 @@ def test_verify_email_only_uses_unexpired_unused_tokens(monkeypatch):
 
 
 def test_verify_email_rejects_invalid_or_expired_token(monkeypatch):
-    monkeypatch.setattr(main, "postgres", lambda: AuthConnection())
+    monkeypatch.setattr(auth_routes, "postgres", lambda: AuthConnection())
 
     response = client.post("/api/auth/verify", json={"token": auth.create_verification_token()})
 
@@ -291,7 +294,7 @@ def test_login_is_blocked_until_owner_email_is_verified(monkeypatch):
             "Oyaro",
         )
     )
-    monkeypatch.setattr(main, "postgres", lambda: connection)
+    monkeypatch.setattr(auth_routes, "postgres", lambda: connection)
 
     response = client.post(
         "/api/auth/login",
@@ -319,7 +322,7 @@ def test_login_creates_hashed_session_for_verified_user(monkeypatch):
             "Oyaro",
         )
     )
-    monkeypatch.setattr(main, "postgres", lambda: connection)
+    monkeypatch.setattr(auth_routes, "postgres", lambda: connection)
 
     response = client.post(
         "/api/auth/login",
@@ -349,7 +352,7 @@ def test_login_requires_an_owner_membership_in_the_default_tenant(monkeypatch):
         ),
         owner_membership=False,
     )
-    monkeypatch.setattr(main, "postgres", lambda: connection)
+    monkeypatch.setattr(auth_routes, "postgres", lambda: connection)
 
     response = client.post(
         "/api/auth/login",

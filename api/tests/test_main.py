@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 main = importlib.import_module("main")
+auth_routes = importlib.import_module("routers.auth")
 
 
 client = TestClient(main.app)
@@ -120,6 +121,41 @@ def test_metrics_endpoint_exposes_http_metrics():
     assert response.status_code == 200
     assert "http_requests_total" in response.text
     assert main.HTTP_REQUESTS.labels("GET", "/", "200")._value.get() > 0
+
+
+def test_cors_preflight_allows_the_vite_development_origin():
+    response = client.options(
+        "/api/auth/signup",
+        headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_cors_header_is_preserved_when_signup_dependencies_raise(monkeypatch):
+    def unavailable_database():
+        raise RuntimeError("database unavailable")
+
+    monkeypatch.setattr(auth_routes, "postgres", unavailable_database)
+    api_client = TestClient(main.app, raise_server_exceptions=False)
+
+    response = api_client.post(
+        "/api/auth/signup",
+        headers={"Origin": "http://localhost:5173"},
+        json={
+            "tenant_name": "Example",
+            "email": "owner@example.com",
+            "password": "a long enough test password",
+        },
+    )
+
+    assert response.status_code == 500
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
 
 
 def test_enqueue_event_requires_valid_bearer_token(monkeypatch):

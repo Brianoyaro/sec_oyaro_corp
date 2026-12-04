@@ -85,6 +85,7 @@ services:
       PUBLIC_APP_URL: ${PUBLIC_APP_URL:?Required}
       AUTH_COOKIE_SECURE: "true"
       DISPOSABLE_EMAIL_DOMAINS: ${DISPOSABLE_EMAIL_DOMAINS:-}
+      UI_ORIGIN: ${UI_ORIGIN:-}
     expose:
       - "8000"
     depends_on:
