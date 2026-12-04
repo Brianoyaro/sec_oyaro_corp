@@ -4,9 +4,12 @@ import unicodedata
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
-from fastapi import APIRouter, Cookie, HTTPException, Response
-from psycopg.errors import UniqueViolation
-
+from api.utils.authentication import (
+    SESSION_COOKIE_NAME,
+    CurrentSession,
+    auth_cookie_secure,
+)
+from api.utils.config import postgres
 from auth import (
     EmailDeliveryError,
     LoginRequest,
@@ -19,12 +22,8 @@ from auth import (
     send_verification_email,
     verify_password,
 )
-from api.utils.authentication import (
-    SESSION_COOKIE_NAME,
-    CurrentSession,
-    auth_cookie_secure,
-)
-from api.utils.config import postgres
+from fastapi import APIRouter, Cookie, HTTPException, Response
+from psycopg.errors import UniqueViolation
 
 logger = logging.getLogger("platform-api")
 router = APIRouter(prefix="/api/auth", tags=["auth"])

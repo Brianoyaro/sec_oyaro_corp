@@ -3,10 +3,9 @@ from dataclasses import dataclass
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import Cookie, Depends, HTTPException
-
 from api.utils.auth import hash_token
 from api.utils.config import postgres
+from fastapi import Cookie, Depends, HTTPException
 
 SESSION_COOKIE_NAME = "sec_oyaro_session"
 
