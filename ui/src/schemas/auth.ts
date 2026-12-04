@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-export const API = import.meta.env.VITE_API_URL ?? "";
-
 export const signupSchema = z.object({
   tenant_name: z.string().trim().min(1, "Enter your organization name").max(120),
   email: z.email("Enter a valid email address").max(254),
@@ -13,6 +11,5 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Enter your password"),
 });
 
-export type AuthResponse = {
-  detail?: string;
-};
+export type SignupInput = z.infer<typeof signupSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;

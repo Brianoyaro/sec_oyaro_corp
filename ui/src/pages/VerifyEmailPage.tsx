@@ -1,52 +1,13 @@
-import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AuthLayout } from "../components/auth/AuthLayout";
 import { Feedback } from "../components/auth/Feedback";
-import { API, type AuthResponse } from "../schemas/auth";
+import { useVerifyEmail } from "../hooks/useAuth";
 
 export function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [loading, setLoading] = useState(Boolean(token));
-
-  useEffect(() => {
-    if (!token) {
-      return;
-    }
-
-    let active = true;
-    fetch(`${API}/api/auth/verify`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token }),
-    })
-      .then(async (response) => {
-        const body = (await response.json()) as AuthResponse;
-        if (!response.ok)
-          throw new Error(body.detail ?? "This verification link is invalid or expired.");
-        if (active) setSuccess("Your email is verified. You can now sign in.");
-      })
-      .catch((reason: unknown) => {
-        if (active) {
-          setError(
-            reason instanceof Error
-              ? reason.message
-              : "The service could not be reached. Try opening the link again.",
-          );
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [token]);
-
-  const message = error || (!token ? "This verification link is missing its token." : "");
+  const { error, success, loading } = useVerifyEmail(token);
+  const message = error;
 
   return (
     <AuthLayout

@@ -1,31 +1,7 @@
-import { useEffect, useState } from "react";
-
-const API = import.meta.env.VITE_API_URL ?? "";
-
-type Event = {
-  tenant_id: string;
-  event_name: string;
-  event_time: string;
-};
+import { useDashboard } from "../hooks/useDashboard";
 
 export function Dashboard() {
-  const [events, setEvents] = useState<Event[]>([]);
-  const [status, setStatus] = useState("Checking API...");
-
-  useEffect(() => {
-    fetch(`${API}/healthz`)
-      .then((r) => {
-        if (!r.ok) throw new Error("API unavailable");
-        return r.json();
-      })
-      .then(() => setStatus("Connected"))
-      .catch(() => setStatus("Disconnected"));
-
-    fetch(`${API}/api/events`)
-      .then((r) => r.json())
-      .then(setEvents)
-      .catch(() => setEvents([]));
-  }, []);
+  const { events, status } = useDashboard();
 
   return (
     <main className="font-sans p-8">

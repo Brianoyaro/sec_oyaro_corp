@@ -1,28 +1,33 @@
 /** @vitest-environment jsdom */
+import { AxiosHeaders, type AxiosResponse } from "axios";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { apiClient } from "../api_client/apiClient";
 import App from "../pages/App";
 
 afterEach(() => {
   cleanup();
-  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   window.history.replaceState({}, "", "/");
 });
 
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    headers: { "Content-Type": "application/json" },
+function axiosResponse<T>(data: T, status = 200): AxiosResponse<T> {
+  return {
+    data,
     status,
-  });
+    statusText: "OK",
+    headers: new AxiosHeaders(),
+    config: { headers: new AxiosHeaders() },
+  };
 }
 
 describe("App", () => {
   it("shows loading status and displays events when the API responds", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(jsonResponse({ status: "healthy" }))
+    const getMock = vi
+      .spyOn(apiClient, "get")
+      .mockResolvedValueOnce(axiosResponse({ status: "healthy" }))
       .mockResolvedValueOnce(
-        jsonResponse([
+        axiosResponse([
           {
             tenant_id: "tenant-123",
             event_name: "user.signup",
@@ -30,7 +35,6 @@ describe("App", () => {
           },
         ]),
       );
-    vi.stubGlobal("fetch", fetchMock);
 
     render(<App />);
 
@@ -40,19 +44,15 @@ describe("App", () => {
     expect(screen.getByRole("heading", { name: "Recent events" })).toBeTruthy();
     expect(screen.getByText("tenant-123")).toBeTruthy();
     expect(screen.getByText("user.signup")).toBeTruthy();
-    // expect(fetchMock).toHaveBeenNthCalledWith(1, "http://localhost:8000/healthz");
-    // expect(fetchMock).toHaveBeenNthCalledWith(2, "http://localhost:8000/api/events");
 
-    expect(fetchMock).toHaveBeenNthCalledWith(1, "/healthz");
-    expect(fetchMock).toHaveBeenNthCalledWith(2, "/api/events");
+    expect(getMock).toHaveBeenNthCalledWith(1, "/healthz");
+    expect(getMock).toHaveBeenNthCalledWith(2, "/api/events");
   });
 
   it("shows disconnected status and the empty state when the health check fails", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(jsonResponse({ detail: "unavailable" }, 503))
-      .mockResolvedValueOnce(jsonResponse([]));
-    vi.stubGlobal("fetch", fetchMock);
+    vi.spyOn(apiClient, "get")
+      .mockRejectedValueOnce(new Error("unavailable"))
+      .mockResolvedValueOnce(axiosResponse([]));
 
     render(<App />);
 
@@ -61,11 +61,9 @@ describe("App", () => {
   });
 
   it("shows the empty state when loading events fails", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(jsonResponse({ status: "healthy" }))
+    vi.spyOn(apiClient, "get")
+      .mockResolvedValueOnce(axiosResponse({ status: "healthy" }))
       .mockRejectedValueOnce(new Error("events unavailable"));
-    vi.stubGlobal("fetch", fetchMock);
 
     render(<App />);
 
