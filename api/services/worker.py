@@ -5,14 +5,13 @@ import time
 import uuid
 
 import redis
+from api.schema.event_schema import EventInput
+from api.services.structured_logging import configure_logging
+from api.utils.config import EVENT_CONSUMER_GROUP, EVENT_STREAM, clickhouse, redis_client
 from clickhouse_connect.driver.exceptions import ClickHouseError
 from prometheus_client import Counter, Gauge, start_http_server
 from pydantic import ValidationError
 from redis.exceptions import ResponseError
-
-from config import EVENT_CONSUMER_GROUP, EVENT_STREAM, clickhouse, redis_client
-from event_schema import EventInput
-from structured_logging import configure_logging
 
 configure_logging("event-worker")
 logger = logging.getLogger("event-worker")

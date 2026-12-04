@@ -1,33 +1,28 @@
 import hmac
 import logging
+import os
 import time
 from uuid import uuid4
 
+from api.routers.auth import router as auth_router
+from api.schema.event_schema import EventInput
+from api.services.structured_logging import configure_logging
+from api.utils.authentication import CurrentSession
+from api.utils.config import EVENT_STREAM, clickhouse, postgres, redis_client, setting
+from api.utils.metrics import HTTP_REQUEST_DURATION, HTTP_REQUESTS
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
-from config import EVENT_STREAM, clickhouse, postgres, redis_client, setting
-from event_schema import EventInput
-from metrics import HTTP_REQUEST_DURATION, HTTP_REQUESTS
-from structured_logging import configure_logging
-
 configure_logging("platform-api")
 logger = logging.getLogger("platform-api")
 
-app = FastAPI(title="Platform API", version="1.0.0")
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:5174", "http://localhost:5175"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+fastapi_app = FastAPI(title="Platform API", version="1.0.0")
+fastapi_app.include_router(auth_router)
 
 
-@app.middleware("http")
+@fastapi_app.middleware("http")
 async def observe_http(request: Request, call_next):
     if request.url.path == "/metrics":
         return await call_next(request)
@@ -59,12 +54,12 @@ async def observe_http(request: Request, call_next):
         )
 
 
-@app.get("/metrics", include_in_schema=False)
+@fastapi_app.get("/metrics", include_in_schema=False)
 def metrics():
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
-@app.get("/healthz")
+@fastapi_app.get("/healthz")
 def health():
     # Todo: Add prometheus metrics for dependency health checks
     try:
@@ -88,19 +83,28 @@ def health():
         ) from exc
 
 
-@app.get("/")
+@fastapi_app.get("/")
 def root():
     return {"service": "platform-api", "status": "running"}
 
 
-@app.get("/api/events")
-def events():
+@fastapi_app.get("/api/events")
+def events(session: CurrentSession):
     try:
         ch = clickhouse()
-        result = ch.query(
-            "SELECT tenant_id, event_action, ts FROM sec.events ORDER BY ts DESC LIMIT 100"
-        )
-        ch.close()
+        try:
+            result = ch.query(
+                """
+                SELECT tenant_id, event_action, ts
+                FROM sec.events
+                WHERE tenant_id = {tenant_id:UUID}
+                ORDER BY ts DESC
+                LIMIT 100
+                """,
+                parameters={"tenant_id": str(session.tenant_id)},
+            )
+        finally:
+            ch.close()
 
         return [
             {
@@ -115,7 +119,7 @@ def events():
         raise HTTPException(status_code=503, detail="Unable to fetch events") from exc
 
 
-@app.post("/api/events", status_code=202)
+@fastapi_app.post("/api/events", status_code=202)
 def enqueue_event(
     event: EventInput,
     authorization: str | None = Header(default=None),
@@ -144,3 +148,23 @@ def enqueue_event(
         "event_id": str(event.event_id),
         "queue_id": queue_id,
     }
+
+
+allowed_origins = [
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "http://localhost:5175",
+]
+if configured_origin := os.getenv("UI_ORIGIN"):
+    allowed_origins.extend(
+        origin.strip().rstrip("/") for origin in configured_origin.split(",") if origin.strip()
+    )
+
+# Wrap the entire FastAPI app so even unhandled 500 responses carry CORS headers.
+app = CORSMiddleware(
+    app=fastapi_app,
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)

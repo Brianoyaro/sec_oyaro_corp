@@ -52,7 +52,7 @@ jobs:
             docs/schema_postgres.sql docs/schema_clickhouse.sql \
             "$VPS_USER@$VPS_HOST:/opt/sec-oyaro/"
           scp -r -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes \
-            deploy/monitoring \
+            deploy/monitoring docs/migrations \
             "$VPS_USER@$VPS_HOST:/opt/sec-oyaro/"
 
       - name: Deploy production image

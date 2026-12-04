@@ -1,12 +1,8 @@
 import importlib
 import json
 import logging
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-JsonFormatter = importlib.import_module("structured_logging").JsonFormatter
+JsonFormatter = importlib.import_module("api.services.structured_logging").JsonFormatter
 
 
 def test_json_formatter_includes_service_and_request_dimensions():

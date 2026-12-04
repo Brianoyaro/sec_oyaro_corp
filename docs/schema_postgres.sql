@@ -65,11 +65,31 @@ CREATE TABLE users (
   id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   email             citext NOT NULL UNIQUE,
   password_hash     text NOT NULL,
+  default_tenant_id uuid REFERENCES tenants(id) ON DELETE SET NULL,
   totp_secret_enc   bytea,
   email_verified_at timestamptz,
   status            text NOT NULL DEFAULT 'active',
   created_at        timestamptz NOT NULL DEFAULT now()
 );
+CREATE TABLE email_verification_tokens (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash bytea NOT NULL UNIQUE,
+  expires_at timestamptz NOT NULL,
+  used_at    timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX email_verification_tokens_user
+  ON email_verification_tokens (user_id) WHERE used_at IS NULL;
+CREATE TABLE auth_sessions (
+  token_hash bytea PRIMARY KEY,
+  user_id    uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL,
+  revoked_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX auth_sessions_user
+  ON auth_sessions (user_id) WHERE revoked_at IS NULL;
 CREATE TABLE memberships (
   tenant_id  uuid NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
   user_id    uuid NOT NULL REFERENCES users(id)   ON DELETE CASCADE,

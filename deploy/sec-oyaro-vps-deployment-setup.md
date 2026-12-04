@@ -226,6 +226,7 @@ The resulting layout will be:
 ├── sec-oyaro-backup@.service
 ├── sec-oyaro-backup@.timer
 ├── monitoring/
+├── migrations/
 ├── schema_postgres.sql
 ├── schema_clickhouse.sql
 ├── staging/
@@ -253,6 +254,7 @@ to the shared deployment directory:
 ├── sec-oyaro-backup@.service
 ├── sec-oyaro-backup@.timer
 ├── monitoring/
+├── migrations/
 ├── schema_postgres.sql
 └── schema_clickhouse.sql
 ```
@@ -266,7 +268,7 @@ scp deploy/docker-compose.production.yml deploy/deploy.sh deploy/migrate.sh \
   deploy/systemd/sec-oyaro-backup@.service deploy/systemd/sec-oyaro-backup@.timer \
   docs/schema_postgres.sql docs/schema_clickhouse.sql \
   YOUR_SSH_USER@YOUR_VPS_HOST:/tmp/
-scp -r deploy/monitoring YOUR_SSH_USER@YOUR_VPS_HOST:/tmp/
+scp -r deploy/monitoring docs/migrations YOUR_SSH_USER@YOUR_VPS_HOST:/tmp/
 ```
 
 Then, on the VPS, move them into place:
@@ -276,7 +278,7 @@ sudo mv /tmp/docker-compose.production.yml /tmp/deploy.sh /tmp/migrate.sh \
   /tmp/rollback.sh /tmp/sops-env.sh /tmp/rotate-secrets.sh \
   /tmp/backup.sh /tmp/restore-drill.sh /tmp/docker-compose.restore.yml \
   /tmp/sec-oyaro-backup@.service /tmp/sec-oyaro-backup@.timer \
-  /tmp/schema_postgres.sql /tmp/schema_clickhouse.sql /tmp/monitoring \
+  /tmp/schema_postgres.sql /tmp/schema_clickhouse.sql /tmp/monitoring /tmp/migrations \
   /opt/sec-oyaro/
 sudo chown "$USER":"$USER" /opt/sec-oyaro/docker-compose.production.yml \
   /opt/sec-oyaro/deploy.sh /opt/sec-oyaro/migrate.sh \
@@ -285,6 +287,7 @@ sudo chown "$USER":"$USER" /opt/sec-oyaro/docker-compose.production.yml \
   /opt/sec-oyaro/restore-drill.sh /opt/sec-oyaro/docker-compose.restore.yml \
   /opt/sec-oyaro/sec-oyaro-backup@.service /opt/sec-oyaro/sec-oyaro-backup@.timer \
   /opt/sec-oyaro/schema_postgres.sql /opt/sec-oyaro/schema_clickhouse.sql
+sudo chown -R "$USER":"$USER" /opt/sec-oyaro/migrations
 sudo chmod 700 /opt/sec-oyaro/deploy.sh /opt/sec-oyaro/migrate.sh \
   /opt/sec-oyaro/rollback.sh /opt/sec-oyaro/sops-env.sh \
   /opt/sec-oyaro/rotate-secrets.sh /opt/sec-oyaro/backup.sh \
@@ -300,6 +303,16 @@ Each environment must have its own SOPS-encrypted `.env.enc` file. The
 decrypted file exists only temporarily during deployment; the VPS age
 private key must remain outside the repository and readable only by the
 deployment account.
+
+The API sends verification messages over SMTP with STARTTLS. Set the SMTP
+host and port, sender address, and public HTTPS URL of this environment in
+each encrypted environment file. Set both SMTP username and password if
+the provider requires authentication; otherwise leave both blank. Do not
+commit SMTP credentials. For local development, copy `.env.example` and
+set `PUBLIC_APP_URL=http://localhost:5173`; signup returns an explicit
+service error until a reachable SMTP server and sender are configured.
+Additional disposable email domains can be blocked with the optional
+comma-separated `DISPOSABLE_EMAIL_DOMAINS` setting.
 
 ### Create Better Stack heartbeat monitors
 
@@ -351,6 +364,13 @@ CLICKHOUSE_HTTP_HOST_PORT=18123
 RESTIC_REPOSITORY=REPLACE_WITH_RESTIC_REPOSITORY_URL
 RESTIC_PASSWORD=REPLACE_WITH_A_LONG_RANDOM_RESTIC_PASSWORD
 BACKUP_HEARTBEAT_URL=https://uptime.betterstack.com/api/v1/heartbeat/STAGING_TOKEN
+SMTP_HOST=REPLACE_WITH_SMTP_HOST
+SMTP_PORT=587
+SMTP_USERNAME=REPLACE_WITH_SMTP_USERNAME
+SMTP_PASSWORD=REPLACE_WITH_SMTP_PASSWORD
+SMTP_FROM_EMAIL=REPLACE_WITH_VERIFIED_SENDER_ADDRESS
+PUBLIC_APP_URL=https://REPLACE_WITH_STAGING_APP_HOST
+UI_ORIGIN=https://REPLACE_WITH_STAGING_APP_HOST
 ```
 
 ### 4.2 Production environment
@@ -376,6 +396,13 @@ CLICKHOUSE_HTTP_HOST_PORT=28123
 RESTIC_REPOSITORY=REPLACE_WITH_RESTIC_REPOSITORY_URL
 RESTIC_PASSWORD=REPLACE_WITH_A_DIFFERENT_LONG_RANDOM_RESTIC_PASSWORD
 BACKUP_HEARTBEAT_URL=https://uptime.betterstack.com/api/v1/heartbeat/PRODUCTION_TOKEN
+SMTP_HOST=REPLACE_WITH_SMTP_HOST
+SMTP_PORT=587
+SMTP_USERNAME=REPLACE_WITH_SMTP_USERNAME
+SMTP_PASSWORD=REPLACE_WITH_SMTP_PASSWORD
+SMTP_FROM_EMAIL=REPLACE_WITH_VERIFIED_SENDER_ADDRESS
+PUBLIC_APP_URL=https://REPLACE_WITH_PRODUCTION_APP_HOST
+UI_ORIGIN=https://REPLACE_WITH_PRODUCTION_APP_HOST
 ```
 
 ### 4.3 Generate strong, unique secrets
@@ -970,10 +997,82 @@ health check prevents progression to production.
 
 The PostgreSQL baseline is recorded in `schema_migrations` and is applied
 only to an empty, unversioned database. Deployment stops rather than
-overwriting an unversioned PostgreSQL schema. ClickHouse applies its
-idempotent `CREATE ... IF NOT EXISTS` schema before each release. Back up
-existing data and create an explicit migration when a database already has
-unversioned application tables.
+overwriting an unversioned PostgreSQL schema. Ordered SQL files in
+`migrations/` are then applied once each in their own transaction and
+recorded in `schema_migrations`; the deploy copies this directory before
+running migrations. ClickHouse applies its idempotent
+`CREATE ... IF NOT EXISTS` schema before each release. Back up existing
+data and reconcile databases with unversioned application tables before
+deployment.
+
+### Troubleshoot signup and browser CORS errors
+
+The local Vite origin `http://localhost:5173` is allowed by the API. A browser
+message saying that `Access-Control-Allow-Origin` is missing does not always
+mean the origin list is wrong: an unhandled API exception can produce a 500
+response outside the CORS middleware. Check the API response and logs as well
+as the browser console.
+
+1. Confirm the API and database are running, then check API health:
+
+   ```bash
+   docker compose ps api postgres
+   curl -i http://localhost:8000/healthz
+   ```
+
+2. Check the CORS preflight. The response should be `200` and include
+   `Access-Control-Allow-Origin: http://localhost:5173`:
+
+   ```bash
+   curl -i -X OPTIONS http://localhost:8000/api/auth/signup \
+     -H 'Origin: http://localhost:5173' \
+     -H 'Access-Control-Request-Method: POST' \
+     -H 'Access-Control-Request-Headers: content-type'
+   ```
+
+   If the UI is using another host, scheme, or port (for example
+   `http://127.0.0.1:5173`), it is a different origin. Add the exact origin to
+   the comma-separated `UI_ORIGIN` setting and recreate the API service.
+
+3. Confirm an actual API response includes the CORS header without creating an
+   account. This example uses a blocked disposable domain and should return
+   `422`:
+
+   ```bash
+   curl -i -X POST http://localhost:8000/api/auth/signup \
+     -H 'Origin: http://localhost:5173' \
+     -H 'Content-Type: application/json' \
+     --data '{"tenant_name":"CORS check","email":"cors-check@mailinator.com","password":""}'
+   ```
+
+   In browser DevTools **Network**, inspect both the `OPTIONS` and `POST`
+   requests. If preflight succeeds but `POST` returns `500`, use its request
+   time to find the traceback below; the browser can mask that server error as
+   a CORS failure.
+
+4. Inspect the API and PostgreSQL logs for database, migration, or SMTP errors:
+
+   ```bash
+   docker compose logs --tail=100 api postgres
+   ```
+
+   For a local database, confirm the signup migration is recorded:
+
+   ```bash
+   docker compose exec -T postgres psql -U platform -d platform \
+     -c 'SELECT version, applied_at FROM schema_migrations ORDER BY version;'
+   ```
+
+   If it is missing, run `make migrate`. Make sure local SMTP settings in
+   `.env` include a reachable `SMTP_HOST`, a valid `SMTP_FROM_EMAIL`, and the
+   correct `PUBLIC_APP_URL`; set both `SMTP_USERNAME` and `SMTP_PASSWORD` when
+   authentication is required. After changing API code or Compose settings,
+   rebuild and recreate the local API/UI containers with
+   `docker compose up -d --build api ui`.
+
+   If VS Code reports unresolved FastAPI imports while the API tests pass,
+   select the project environment with **Python: Select Interpreter**:
+   `api/.venv/bin/python` (on Windows, `api\.venv\Scripts\python.exe`).
 
 ## 8. Rollback runbook
 

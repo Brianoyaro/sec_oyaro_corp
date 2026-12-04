@@ -1,14 +1,12 @@
 import importlib
-import sys
 from datetime import UTC, datetime
-from pathlib import Path
 from uuid import UUID
 
 from fastapi.testclient import TestClient
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-main = importlib.import_module("main")
+authentication = importlib.import_module("api.utils.authentication")
+main = importlib.import_module("api.main")
+auth_routes = importlib.import_module("api.routers.auth")
 
 
 client = TestClient(main.app)
@@ -30,8 +28,8 @@ class ClickHouseClient:
         self.rows = rows or []
         self.queries = []
 
-    def query(self, query):
-        self.queries.append(query)
+    def query(self, query, parameters=None):
+        self.queries.append((query, parameters))
         if query == "SELECT 1":
             return object()
 
@@ -91,6 +89,18 @@ def test_healthz_returns_503_when_dependency_is_unavailable(monkeypatch):
 
 def test_events_returns_clickhouse_rows(monkeypatch):
     tenant_id = UUID("b1c8b7b0-cf68-5f95-ae8a-50aef5dd8e31")
+    session = authentication.AuthenticatedSession(
+        user_id=UUID("c1c8b7b0-cf68-5f95-ae8a-50aef5dd8e31"),
+        tenant_id=tenant_id,
+        tenant_name="Oyaro Labs",
+        email="owner@example.com",
+        role="owner",
+    )
+    monkeypatch.setitem(
+        main.fastapi_app.dependency_overrides,
+        authentication.get_current_session,
+        lambda: session,
+    )
     rows = [
         (tenant_id, "user.signup", datetime(2026, 12, 2, 10, tzinfo=UTC)),
     ]
@@ -100,9 +110,9 @@ def test_events_returns_clickhouse_rows(monkeypatch):
     response = client.get("/api/events")
 
     assert response.status_code == 200
-    assert clickhouse_client.queries == [
-        "SELECT tenant_id, event_action, ts FROM sec.events ORDER BY ts DESC LIMIT 100"
-    ]
+    query, parameters = clickhouse_client.queries[0]
+    assert "WHERE tenant_id = {tenant_id:UUID}" in query
+    assert parameters == {"tenant_id": str(tenant_id)}
     assert response.json() == [
         {
             "tenant_id": str(tenant_id),
@@ -110,6 +120,12 @@ def test_events_returns_clickhouse_rows(monkeypatch):
             "event_time": "2026-12-02T10:00:00+00:00",
         }
     ]
+
+
+def test_events_requires_a_valid_session():
+    response = client.get("/api/events")
+
+    assert response.status_code == 401
 
 
 def test_metrics_endpoint_exposes_http_metrics():
@@ -120,6 +136,41 @@ def test_metrics_endpoint_exposes_http_metrics():
     assert response.status_code == 200
     assert "http_requests_total" in response.text
     assert main.HTTP_REQUESTS.labels("GET", "/", "200")._value.get() > 0
+
+
+def test_cors_preflight_allows_the_vite_development_origin():
+    response = client.options(
+        "/api/auth/signup",
+        headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_cors_header_is_preserved_when_signup_dependencies_raise(monkeypatch):
+    def unavailable_database():
+        raise RuntimeError("database unavailable")
+
+    monkeypatch.setattr(auth_routes, "postgres", unavailable_database)
+    api_client = TestClient(main.app, raise_server_exceptions=False)
+
+    response = api_client.post(
+        "/api/auth/signup",
+        headers={"Origin": "http://localhost:5173"},
+        json={
+            "tenant_name": "Example",
+            "email": "owner@example.com",
+            "password": "a long enough test password",  # pragma: allowlist secret
+        },
+    )
+
+    assert response.status_code == 500
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
 
 
 def test_enqueue_event_requires_valid_bearer_token(monkeypatch):
