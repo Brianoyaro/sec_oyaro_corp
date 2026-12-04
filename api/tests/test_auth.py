@@ -1,6 +1,7 @@
 import importlib
 import sys
 from datetime import UTC, datetime, timedelta
+from email.message import EmailMessage
 from pathlib import Path
 from uuid import uuid4
 
@@ -114,7 +115,7 @@ def test_configured_disposable_domain_is_rejected(monkeypatch):
 
 def test_verification_email_uses_starttls_and_public_verification_url(monkeypatch):
     class FakeSMTP:
-        message = None
+        message: EmailMessage | None = None
         secured = False
 
         def __enter__(self):
@@ -129,7 +130,7 @@ def test_verification_email_uses_starttls_and_public_verification_url(monkeypatc
         def login(self, username, password):
             self.credentials = (username, password)
 
-        def send_message(self, message):
+        def send_message(self, message: EmailMessage) -> None:
             self.message = message
 
     smtp = FakeSMTP()
@@ -145,6 +146,7 @@ def test_verification_email_uses_starttls_and_public_verification_url(monkeypatc
 
     assert smtp.secured
     assert smtp.credentials == ("mailer", "smtp-password")
+    assert smtp.message is not None
     assert smtp.message["To"] == "owner@example.com"
     assert "https://app.example.com/verify?token=verification-token" in smtp.message.get_content()
 
