@@ -4,17 +4,16 @@ import os
 import time
 from uuid import uuid4
 
+from api.routers.auth import router as auth_router
+from api.schema.event_schema import EventInput
 from api.services.structured_logging import configure_logging
 from api.utils.authentication import CurrentSession
 from api.utils.config import EVENT_STREAM, clickhouse, postgres, redis_client, setting
 from api.utils.metrics import HTTP_REQUEST_DURATION, HTTP_REQUESTS
-from event_schema import EventInput
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
-
-from routers.auth import router as auth_router
 
 configure_logging("platform-api")
 logger = logging.getLogger("platform-api")

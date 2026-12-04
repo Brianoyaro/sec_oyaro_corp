@@ -4,13 +4,7 @@ import unicodedata
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
-from api.utils.authentication import (
-    SESSION_COOKIE_NAME,
-    CurrentSession,
-    auth_cookie_secure,
-)
-from api.utils.config import postgres
-from auth import (
+from api.utils.auth import (
     EmailDeliveryError,
     LoginRequest,
     SignupRequest,
@@ -22,6 +16,12 @@ from auth import (
     send_verification_email,
     verify_password,
 )
+from api.utils.authentication import (
+    SESSION_COOKIE_NAME,
+    CurrentSession,
+    auth_cookie_secure,
+)
+from api.utils.config import postgres
 from fastapi import APIRouter, Cookie, HTTPException, Response
 from psycopg.errors import UniqueViolation
 

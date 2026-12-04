@@ -1,16 +1,12 @@
 import importlib
-import sys
 from datetime import UTC, datetime
-from pathlib import Path
 from uuid import UUID
 
 from fastapi.testclient import TestClient
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-authentication = importlib.import_module("authentication")
-main = importlib.import_module("main")
-auth_routes = importlib.import_module("routers.auth")
+authentication = importlib.import_module("api.utils.authentication")
+main = importlib.import_module("api.main")
+auth_routes = importlib.import_module("api.routers.auth")
 
 
 client = TestClient(main.app)

@@ -1,20 +1,16 @@
 import importlib
-import sys
 from datetime import UTC, datetime, timedelta
 from email.message import EmailMessage
-from pathlib import Path
 from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-auth = importlib.import_module("auth")
-authentication = importlib.import_module("authentication")
-main = importlib.import_module("main")
-auth_routes = importlib.import_module("routers.auth")
+auth = importlib.import_module("api.utils.auth")
+authentication = importlib.import_module("api.utils.authentication")
+main = importlib.import_module("api.main")
+auth_routes = importlib.import_module("api.routers.auth")
 client = TestClient(main.app)
 
 
