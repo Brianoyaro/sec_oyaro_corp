@@ -321,7 +321,7 @@ EVENT_INGEST_TOKEN=REPLACE_WITH_STAGING_INGEST_TOKEN
 GRAFANA_ADMIN_PASSWORD=REPLACE_WITH_STAGING_GRAFANA_PASSWORD
 POSTGRES_HOST_PORT=15432
 CLICKHOUSE_HTTP_HOST_PORT=18123
-RESTIC_REPOSITORY=sftp:BACKUP_USER@BACKUP_HOST:/srv/restic/sec-oyaro/staging
+RESTIC_REPOSITORY=REPLACE_WITH_RESTIC_REPOSITORY_URL
 RESTIC_PASSWORD=REPLACE_WITH_A_LONG_RANDOM_RESTIC_PASSWORD
 BACKUP_HEARTBEAT_URL=https://uptime.betterstack.com/api/v1/heartbeat/STAGING_TOKEN
 ```
@@ -346,7 +346,7 @@ EVENT_INGEST_TOKEN=REPLACE_WITH_PRODUCTION_INGEST_TOKEN
 GRAFANA_ADMIN_PASSWORD=REPLACE_WITH_PRODUCTION_GRAFANA_PASSWORD
 POSTGRES_HOST_PORT=25432
 CLICKHOUSE_HTTP_HOST_PORT=28123
-RESTIC_REPOSITORY=sftp:BACKUP_USER@BACKUP_HOST:/srv/restic/sec-oyaro/production
+RESTIC_REPOSITORY=REPLACE_WITH_RESTIC_REPOSITORY_URL
 RESTIC_PASSWORD=REPLACE_WITH_A_DIFFERENT_LONG_RANDOM_RESTIC_PASSWORD
 BACKUP_HEARTBEAT_URL=https://uptime.betterstack.com/api/v1/heartbeat/PRODUCTION_TOKEN
 ```
@@ -621,12 +621,11 @@ tunnel when finished.
 The production ClickHouse image mounts a dedicated backup disk at
 `/var/lib/clickhouse/backups`. `backup.sh` creates a PostgreSQL custom
 dump and a native ClickHouse `BACKUP DATABASE sec`, then sends both
-artifacts to a Restic repository. Restic encrypts and authenticates the
-repository with `RESTIC_PASSWORD`; use a different repository path and
-password for each environment. Keep the SFTP server and its storage in a
-different failure domain from this VPS. The staging and production
-example repository paths above are placeholders: replace them with a
-dedicated SFTP account and offsite host.
+artifacts to a Restic repository. Restic encrypts repository data using
+`RESTIC_PASSWORD`; use a different encryption password and repository for
+each environment. Choose either a dedicated SFTP server or BorgBase as
+the offsite storage backend below. The repository location and
+credentials go in the SOPS-encrypted environment file.
 
 On Ubuntu/Debian, install Restic and the required archive/network tools:
 
@@ -636,11 +635,60 @@ sudo apt-get install -y restic curl tar openssl
 ```
 
 SOPS, age, and Docker Compose should already be installed from the
-previous setup steps. Set up a dedicated SFTP account and SSH key for the
-deployment user; pin the offsite server's SSH host key in that user's
-`~/.ssh/known_hosts`. Keep the SSH private key and Restic password out of
-the repository. SOPS encrypts each environment's `RESTIC_REPOSITORY`,
-`RESTIC_PASSWORD`, and Better Stack heartbeat URL in `.env.enc`.
+previous setup steps. Keep repository credentials and the Restic
+encryption password out of the repository. SOPS encrypts each
+environment's `RESTIC_REPOSITORY`, `RESTIC_PASSWORD`, and Better Stack
+heartbeat URL in `.env.enc`.
+
+#### Option A: dedicated SFTP server
+
+Create a dedicated SFTP account and a separate repository path for each
+environment on storage outside the VPS failure domain. Configure a
+dedicated SSH key for the deployment account and pin the SFTP server's
+host key in that account's `~/.ssh/known_hosts`. Use repository URLs such
+as:
+
+```dotenv
+RESTIC_REPOSITORY=sftp:BACKUP_USER@BACKUP_HOST:/srv/restic/sec-oyaro/staging
+```
+
+Use `/srv/restic/sec-oyaro/production` for production, and set a unique
+`RESTIC_PASSWORD` for each Restic repository.
+
+#### Option B: BorgBase-managed storage
+
+BorgBase offers native Restic repositories. Restic connects to them over
+HTTPS; do not use an SFTP-style URL or an SSH key for this option.
+
+1. Sign in to [BorgBase](https://www.borgbase.com/) and create a
+   repository with **Restic** selected as its format.
+2. Create separate repositories for staging and production. Choose a
+   storage region and consider quota limits so one environment cannot
+   consume all account storage.
+3. Open BorgBase's setup instructions for the repository and copy its
+   complete URL. It has this form:
+
+   ```text
+   rest:https://<repository-user>:<borgbase-repository-password>@<repository-id>.repo.borgbase.com
+   ```
+
+4. Put that exact URL in the matching environment's
+   `RESTIC_REPOSITORY`. The URL contains BorgBase authentication
+   credentials; store it only in the SOPS-encrypted `.env.enc` file.
+5. Set `RESTIC_PASSWORD` to a separate, strong, unique Restic encryption
+   password. BorgBase's repository password in the URL and Restic's
+   `RESTIC_PASSWORD` serve different purposes. Save both securely in an
+   approved password manager and keep a protected recovery copy of the
+   Restic password; losing it makes the encrypted snapshots
+   unrecoverable.
+6. Configure BorgBase repository monitoring to alert when no new backup
+   arrives within a little more than the nightly interval. Configure an
+   email, Pushover, or webhook alert in the BorgBase account. Keep the
+   Better Stack heartbeat as an additional independent signal for job
+   failures and phone escalation.
+
+See BorgBase's [Restic setup guide](https://docs.borgbase.com/setup/restic)
+and [repository monitoring settings](https://docs.borgbase.com/repositories/settings).
 
 Initialize each repository and run a first backup manually:
 
@@ -663,12 +711,16 @@ Create one Better Stack heartbeat monitor per environment, with a
 random delay). Configure phone/SMS escalation and recovery notices.
 Run a deliberate test failure and verify the phone alert. A heartbeat
 monitor is external to the VPS, so it can also alert when the VPS is
-unreachable.
+unreachable. For BorgBase, also enable its repository-level missed-backup
+alert; this can detect a backup that silently stops running even if the
+client cannot send its Better Stack failure notification.
 
 Install the included systemd service and timer on the VPS. Change
 `User=sec-oyaro` in the service file to the actual deployment account if
-it differs; that account must be able to access Docker, the age key, the
-encrypted environment files, and the SFTP SSH key.
+it differs; that account must be able to access Docker, the age key, and
+the encrypted environment files. For the SFTP option, it must also have
+the SFTP SSH key and known-hosts entry. BorgBase's HTTPS URL credentials
+are loaded from the encrypted environment file instead.
 
 ```bash
 sudo install -m 644 /opt/sec-oyaro/sec-oyaro-backup@.service \
@@ -694,8 +746,11 @@ At least quarterly, provision a separate clean Linux machine with Docker,
 Restic, SOPS, age, `openssl`, and `tar`. Copy the encrypted environment
 file, `sops-env.sh`, `restore-drill.sh`, `docker-compose.restore.yml`, and
 the `monitoring/` directory to `/opt/sec-oyaro`; provision the age private
-key and offsite SFTP SSH identity from your secured recovery store. Do
-not copy or attach the production Docker volumes. Run:
+key and required offsite credentials from your secured recovery store.
+For BorgBase, the encrypted environment file provides the HTTPS
+repository URL and BorgBase authentication; for SFTP, provision the SSH
+identity and host key. Do not copy or attach the production Docker
+volumes. Run:
 
 ```bash
 SOPS_AGE_KEY_FILE=/etc/sops/age/keys.txt \
