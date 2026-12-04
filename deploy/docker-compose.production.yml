@@ -12,6 +12,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./schema_postgres.sql:/migrations/schema_postgres.sql:ro
+      - ./migrations:/migrations/sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U platform -d platform"]
       interval: 10s
@@ -76,6 +77,14 @@ services:
       CLICKHOUSE_DATABASE: platform
       REDIS_URL: redis://redis:6379/0
       EVENT_INGEST_TOKEN: ${EVENT_INGEST_TOKEN:?Required}
+      SMTP_HOST: ${SMTP_HOST:?Required}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:?Required}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:?Required}
+      AUTH_COOKIE_SECURE: "true"
+      DISPOSABLE_EMAIL_DOMAINS: ${DISPOSABLE_EMAIL_DOMAINS:-}
     expose:
       - "8000"
     depends_on:
