@@ -5,7 +5,6 @@ import { SignupPage } from "./SignupPage";
 import { VerifyEmailPage } from "./VerifyEmailPage";
 import { Dashboard } from "./Dashboard";
 
-
 export default function App() {
   return (
     <BrowserRouter>

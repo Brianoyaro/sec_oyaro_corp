@@ -1042,7 +1042,7 @@ as the browser console.
    curl -i -X POST http://localhost:8000/api/auth/signup \
      -H 'Origin: http://localhost:5173' \
      -H 'Content-Type: application/json' \
-     --data '{"tenant_name":"CORS check","email":"cors-check@mailinator.com","password":"Example-only-password-123"}'
+     --data '{"tenant_name":"CORS check","email":"cors-check@mailinator.com","password":""}'
    ```
 
    In browser DevTools **Network**, inspect both the `OPTIONS` and `POST`

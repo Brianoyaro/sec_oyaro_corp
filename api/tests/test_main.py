@@ -150,7 +150,7 @@ def test_cors_header_is_preserved_when_signup_dependencies_raise(monkeypatch):
         json={
             "tenant_name": "Example",
             "email": "owner@example.com",
-            "password": "a long enough test password",
+            "password": "a long enough test password",  # pragma: allowlist secret
         },
     )
 
